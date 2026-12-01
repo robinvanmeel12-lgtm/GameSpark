@@ -4,8 +4,6 @@ require_once __DIR__ . '/app/admin-auth.php';
 requireAdmin();
 require_once __DIR__ . '/app/game-validation.php';
 
-$_SESSION['game_create_token'] ??= bin2hex(random_bytes(32));
-
 $name = '';
 $platform = '';
 $releaseYear = '';
@@ -14,17 +12,23 @@ $message = '';
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim((string) filter_input(INPUT_POST, 'name'));
-    $platform = trim((string) filter_input(INPUT_POST, 'platform'));
-    $releaseYear = trim((string) filter_input(INPUT_POST, 'release_year'));
+    $name = (string) filter_input(INPUT_POST, 'name');
+    $platform = (string) filter_input(INPUT_POST, 'platform');
+    $releaseYear = (string) filter_input(INPUT_POST, 'release_year');
     $status = (string) filter_input(INPUT_POST, 'status');
-    $token = (string) filter_input(INPUT_POST, 'game_create_token');
+    $token = filter_input(INPUT_POST, 'game_create_token');
+    $sessionToken = $_SESSION['game_create_token'] ?? '';
 
-    if (!hash_equals($_SESSION['game_create_token'], $token)) {
+    $cleanName = trim($name);
+    $cleanPlatform = trim($platform);
+    $cleanReleaseYear = trim($releaseYear);
+
+    if ($sessionToken === '' || !is_string($token) || !hash_equals($sessionToken, $token)) {
         http_response_code(403);
-        $message = 'Open het formulier opnieuw en probeer het nog eens.';
-    } elseif (($errors = validateGame($name, $platform, $releaseYear, $status)) !== []) {
+        $message = 'Beveiligingscontrole mislukt. Probeer het opnieuw.';
+    } elseif (($errors = validateGame($cleanName, $cleanPlatform, $cleanReleaseYear, $status)) !== []) {
         http_response_code(422);
+        $message = 'Controleer de gemarkeerde velden.';
     } else {
         try {
             // 1. Verbinding
@@ -39,9 +43,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // 4. Execute
             $statement->execute([
-                'name' => $name,
-                'platform' => $platform,
-                'release_year' => (int) $releaseYear,
+                'name' => $cleanName,
+                'platform' => $cleanPlatform,
+                'release_year' => (int) $cleanReleaseYear,
                 'status' => $status,
             ]);
 
@@ -60,6 +64,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$_SESSION['game_create_token'] ??= bin2hex(random_bytes(32));
+
 $pageTitle = 'Game toevoegen | GameSpark';
 $activePage = 'game-create';
 require __DIR__ . '/resources/views/components/header.php';
@@ -68,7 +74,7 @@ require __DIR__ . '/resources/views/components/header.php';
     <?php require __DIR__ . '/resources/views/components/admin-sidebar.php'; ?>
     <section class="admin-content" aria-labelledby="game-create-title">
         <h1 id="game-create-title">Game toevoegen</h1>
-        <form class="game-form" action="game-create.php" method="post">
+        <form class="game-form" action="game-create.php" method="post" novalidate>
             <input type="hidden" name="game_create_token" value="<?= escapeHtml($_SESSION['game_create_token']) ?>">
 
             <?php if ($message !== ''): ?>
