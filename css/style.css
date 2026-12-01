@@ -199,6 +199,9 @@ button, input, select { color: inherit; font: inherit; }
 .admin-logout button { width: 100%; }
 .admin-content { min-width: 0; padding: 24px; }
 .admin-content .game-form { max-width: 560px; }
+.admin-content .game-edit-form { max-width: none; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; }
+.game-edit-image, .game-edit-fields { display: grid; align-content: start; gap: 16px; }
+.game-edit-form > .message, .game-edit-form .game-form-actions { grid-column: 1 / -1; }
 .admin-signed-in { margin-top: 8px; color: var(--muted); }
 .admin-recent { margin-top: 24px; }
 .admin-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
@@ -213,12 +216,16 @@ button, input, select { color: inherit; font: inherit; }
     list-style: none;
 }
 
+.admin-game-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-right: 8px; }
 .admin-game-list li + li { border-top: 1px solid var(--border); }
 .admin-game-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 54px; padding: 8px 12px; border-radius: 8px; text-decoration: none; }
 .admin-game-row:hover { background: var(--soft-plum); }
 .admin-game-row > span { overflow-wrap: anywhere; }
 .admin-game-row .rating { margin-top: 0; }
 .admin-game-year { color: var(--muted); font-size: 0.875rem; }
+.admin-game-list .game-edit-link { width: 44px; padding: 8px; color: var(--blackberry); }
+.admin-game-list .game-edit-link:hover { background: var(--soft-plum); }
+.admin-all-games-link { margin-top: 16px; }
 
 .game-filters {
     display: flex;
@@ -421,6 +428,7 @@ button, input, select { color: inherit; font: inherit; }
     .admin-layout { grid-template-columns: minmax(0, 1fr); min-height: 0; }
     .admin-sidebar { display: none; }
     .admin-content { padding: 16px; }
+    .admin-content .game-edit-form { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .admin-section-heading .button { margin-left: 0; }
     .admin-game-row { grid-template-columns: 56px minmax(0, 1fr); gap: 2px 12px; }
     .admin-game-row .game-cover { grid-row: span 2; }

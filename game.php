@@ -23,6 +23,10 @@ if ($game === null && !$databaseUnavailable) {
     http_response_code(404);
 }
 require __DIR__ . '/resources/views/components/header.php';
+$gameUpdated = $game !== null && ($_SESSION['game_updated_id'] ?? null) === $id;
+if ($gameUpdated) {
+    unset($_SESSION['game_updated_id']);
+}
 ?>
 <main class="page-shell" id="inhoud">
     <section class="content-panel game-detail">
@@ -33,6 +37,9 @@ require __DIR__ . '/resources/views/components/header.php';
             <a class="button button-secondary back-link" href="games.php">← Terug naar games</a>
         <?php else: ?>
             <a class="back-link" href="games.php">← Terug naar games</a>
+            <?php if ($gameUpdated): ?>
+                <p class="message" role="status">Game opgeslagen.</p>
+            <?php endif; ?>
             <div class="detail-header">
                 <?php require __DIR__ . '/resources/views/games/cover.php'; ?>
                 <div class="detail-info">

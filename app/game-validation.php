@@ -11,7 +11,8 @@ function validateGame(
     string $releaseYear,
     string $status,
     string $rating,
-    string $imageUrl
+    string $imageUrl,
+    ?array $existingGame = null
 ): array {
     $errors = [];
 
@@ -27,7 +28,8 @@ function validateGame(
         $errors['platform'] = 'Gebruik maximaal 100 tekens voor het platform.';
     }
 
-    if ($genre === '') {
+    // Older games can have empty values in the three nullable columns.
+    if ($genre === '' && ($existingGame === null || (string) $existingGame['genre'] !== '')) {
         $errors['genre'] = 'Vul een genre in.';
     } elseif (mb_strlen($genre) > 100) {
         $errors['genre'] = 'Gebruik maximaal 100 tekens voor het genre.';
@@ -43,15 +45,15 @@ function validateGame(
         $errors['status'] = 'Kies een status uit de lijst.';
     }
 
-    if ($rating === '') {
+    if ($rating === '' && ($existingGame === null || (string) $existingGame['rating'] !== '')) {
         $errors['rating'] = 'Vul een beoordeling in.';
-    } elseif (!preg_match('/\A(?:[1-9](?:\.[0-9])?|10(?:\.0)?)\z/', $rating)) {
+    } elseif ($rating !== '' && !preg_match('/\A(?:[1-9](?:\.[0-9])?|10(?:\.0)?)\z/', $rating)) {
         $errors['rating'] = 'Vul een beoordeling van 1 tot 10 in met maximaal één decimaal.';
     }
 
-    if ($imageUrl === '') {
+    if ($imageUrl === '' && ($existingGame === null || (string) $existingGame['image_url'] !== '')) {
         $errors['image_url'] = 'Vul een afbeeldings-URL in.';
-    } elseif (mb_strlen($imageUrl) > 2048 || !isGameImageUrl($imageUrl)) {
+    } elseif ($imageUrl !== '' && (mb_strlen($imageUrl) > 2048 || !isGameImageUrl($imageUrl))) {
         $errors['image_url'] = 'Vul een geldige afbeeldings-URL in die begint met http:// of https://.';
     }
 

@@ -9,3 +9,12 @@ function findGameById(PDO $conn, int $id): ?array
     $game = $statement->fetch(PDO::FETCH_ASSOC);
     return $game === false ? null : $game;
 }
+
+function hasDuplicateGame(PDO $conn, string $name, int $releaseYear, int $currentId): bool
+{
+    $query = 'SELECT 1 FROM gamedata WHERE name = :name AND release_year = :release_year AND id <> :id LIMIT 1';
+    $statement = $conn->prepare($query);
+    $statement->execute(['name' => $name, 'release_year' => $releaseYear, 'id' => $currentId]);
+
+    return $statement->fetchColumn() !== false;
+}
