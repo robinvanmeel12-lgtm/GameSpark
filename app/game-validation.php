@@ -1,0 +1,32 @@
+<?php
+
+const GAME_STATUSES = ['Wishlist', 'In bezit', 'Speelt nu', 'Uitgespeeld'];
+
+function validateGame(string $name, string $platform, string $releaseYear, string $status): array
+{
+    $errors = [];
+
+    if (trim($name) === '') {
+        $errors['name'] = 'Vul een gamenaam in.';
+    } elseif (mb_strlen($name) > 255) {
+        $errors['name'] = 'Gebruik maximaal 255 tekens voor de gamenaam.';
+    }
+
+    if (trim($platform) === '') {
+        $errors['platform'] = 'Vul een platform in.';
+    } elseif (mb_strlen($platform) > 100) {
+        $errors['platform'] = 'Gebruik maximaal 100 tekens voor het platform.';
+    }
+
+    if ($releaseYear === '') {
+        $errors['release_year'] = 'Vul het releasejaar in.';
+    } elseif (!preg_match('/\A[1-9][0-9]{3}\z/', $releaseYear)) {
+        $errors['release_year'] = 'Vul een releasejaar van vier cijfers in (1000–9999).';
+    }
+
+    if (!in_array($status, GAME_STATUSES, true)) {
+        $errors['status'] = 'Kies een status uit de lijst.';
+    }
+
+    return $errors;
+}

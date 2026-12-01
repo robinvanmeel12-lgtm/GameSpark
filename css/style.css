@@ -157,6 +157,7 @@ button, input, select { color: inherit; font: inherit; }
 
 .login-form, .game-form { display: grid; gap: 16px; margin-top: 24px; }
 .login-field, .game-field { display: grid; gap: 4px; }
+.game-field-error { color: var(--blackberry); font-size: 14px; font-weight: 650; }
 .login-field label, .game-field label { font-size: 0.875rem; font-weight: 650; }
 
 .login-field input, .game-field input, .game-field select {

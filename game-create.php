@@ -2,8 +2,8 @@
 
 require_once __DIR__ . '/app/admin-auth.php';
 requireAdmin();
+require_once __DIR__ . '/app/game-validation.php';
 
-$statuses = ['Wishlist', 'In bezit', 'Speelt nu', 'Uitgespeeld'];
 $_SESSION['game_create_token'] ??= bin2hex(random_bytes(32));
 
 $name = '';
@@ -11,26 +11,20 @@ $platform = '';
 $releaseYear = '';
 $status = '';
 $message = '';
+$errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim((string) filter_input(INPUT_POST, 'name'));
     $platform = trim((string) filter_input(INPUT_POST, 'platform'));
-    $releaseYear = (string) filter_input(INPUT_POST, 'release_year');
+    $releaseYear = trim((string) filter_input(INPUT_POST, 'release_year'));
     $status = (string) filter_input(INPUT_POST, 'status');
     $token = (string) filter_input(INPUT_POST, 'game_create_token');
-    $year = filter_var($releaseYear, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1000, 'max_range' => 9999]]);
 
     if (!hash_equals($_SESSION['game_create_token'], $token)) {
         http_response_code(403);
         $message = 'Open het formulier opnieuw en probeer het nog eens.';
-    } elseif ($name === '' || $platform === '' || $releaseYear === '' || $status === '') {
-        $message = 'Vul alle velden in.';
-    } elseif (mb_strlen($name) > 255 || mb_strlen($platform) > 100) {
-        $message = 'Gebruik maximaal 255 tekens voor de naam en 100 voor het platform.';
-    } elseif ($year === false) {
-        $message = 'Vul een geldig releasejaar van vier cijfers in.';
-    } elseif (!in_array($status, $statuses, true)) {
-        $message = 'Kies een geldige status.';
+    } elseif (($errors = validateGame($name, $platform, $releaseYear, $status)) !== []) {
+        http_response_code(422);
     } else {
         try {
             // 1. Verbinding
@@ -47,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $statement->execute([
                 'name' => $name,
                 'platform' => $platform,
-                'release_year' => $year,
+                'release_year' => (int) $releaseYear,
                 'status' => $status,
             ]);
 
@@ -83,27 +77,39 @@ require __DIR__ . '/resources/views/components/header.php';
 
             <div class="game-field">
                 <label for="name">Naam</label>
-                <input type="text" id="name" name="name" maxlength="255" value="<?= escapeHtml($name) ?>" required>
+                <input type="text" id="name" name="name" maxlength="255" value="<?= escapeHtml($name) ?>" required<?= isset($errors['name']) ? ' aria-invalid="true" aria-describedby="name-error"' : '' ?>>
+                <?php if (isset($errors['name'])): ?>
+                    <p class="game-field-error" id="name-error"><?= escapeHtml($errors['name']) ?></p>
+                <?php endif; ?>
             </div>
 
             <div class="game-field">
                 <label for="platform">Platform</label>
-                <input type="text" id="platform" name="platform" maxlength="100" value="<?= escapeHtml($platform) ?>" required>
+                <input type="text" id="platform" name="platform" maxlength="100" value="<?= escapeHtml($platform) ?>" required<?= isset($errors['platform']) ? ' aria-invalid="true" aria-describedby="platform-error"' : '' ?>>
+                <?php if (isset($errors['platform'])): ?>
+                    <p class="game-field-error" id="platform-error"><?= escapeHtml($errors['platform']) ?></p>
+                <?php endif; ?>
             </div>
 
             <div class="game-field">
                 <label for="release_year">Releasejaar</label>
-                <input type="number" id="release_year" name="release_year" min="1000" max="9999" value="<?= escapeHtml($releaseYear) ?>" required>
+                <input type="text" id="release_year" name="release_year" inputmode="numeric" pattern="[1-9][0-9]{3}" value="<?= escapeHtml($releaseYear) ?>" required<?= isset($errors['release_year']) ? ' aria-invalid="true" aria-describedby="release_year-error"' : '' ?>>
+                <?php if (isset($errors['release_year'])): ?>
+                    <p class="game-field-error" id="release_year-error"><?= escapeHtml($errors['release_year']) ?></p>
+                <?php endif; ?>
             </div>
 
             <div class="game-field">
                 <label for="status">Status</label>
-                <select id="status" name="status" required>
+                <select id="status" name="status" required<?= isset($errors['status']) ? ' aria-invalid="true" aria-describedby="status-error"' : '' ?>>
                     <option value="">Kies een status</option>
-                    <?php foreach ($statuses as $option): ?>
+                    <?php foreach (GAME_STATUSES as $option): ?>
                         <option value="<?= escapeHtml($option) ?>"<?= $status === $option ? ' selected' : '' ?>><?= escapeHtml($option) ?></option>
                     <?php endforeach; ?>
                 </select>
+                <?php if (isset($errors['status'])): ?>
+                    <p class="game-field-error" id="status-error"><?= escapeHtml($errors['status']) ?></p>
+                <?php endif; ?>
             </div>
 
             <div class="game-form-actions">
