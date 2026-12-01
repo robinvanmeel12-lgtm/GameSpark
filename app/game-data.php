@@ -18,3 +18,17 @@ function hasDuplicateGame(PDO $conn, string $name, int $releaseYear, int $curren
 
     return $statement->fetchColumn() !== false;
 }
+
+function updateGame(PDO $conn, int $id, array $values): int
+{
+    $query = 'UPDATE gamedata
+              SET name = :name, platform = :platform, genre = :genre,
+                  release_year = :release_year, status = :status,
+                  rating = :rating, image_url = :image_url
+              WHERE id = :id';
+    $statement = $conn->prepare($query);
+    $values['id'] = $id;
+    $statement->execute($values);
+
+    return $statement->rowCount();
+}

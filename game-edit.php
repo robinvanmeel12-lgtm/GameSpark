@@ -45,7 +45,7 @@ if ($game !== null) {
 
     if ($method === 'POST') {
         $token = filter_input(INPUT_POST, 'game_edit_token');
-        $sessionToken = $_SESSION['game_edit_token'] ?? '';
+        $sessionToken = $_SESSION['game_edit_tokens'][$id] ?? '';
 
         if ($sessionToken === '' || !is_string($token) || !hash_equals($sessionToken, $token)) {
             http_response_code(403);
@@ -69,13 +69,7 @@ if ($game !== null) {
                 try {
                     $duplicate = hasDuplicateGame($conn, $name, (int) $releaseYear, $id);
                     if (!$duplicate) {
-                        $query = 'UPDATE gamedata
-                                  SET name = :name, platform = :platform, genre = :genre,
-                                      release_year = :release_year, status = :status,
-                                      rating = :rating, image_url = :image_url
-                                  WHERE id = :id';
-                        $statement = $conn->prepare($query);
-                        $statement->execute([
+                        $updatedRows = updateGame($conn, $id, [
                             'name' => $name,
                             'platform' => $platform,
                             'genre' => $genre === '' ? $game['genre'] : $genre,
@@ -83,9 +77,8 @@ if ($game !== null) {
                             'status' => $status,
                             'rating' => $cleanRating === '' ? $game['rating'] : $cleanRating,
                             'image_url' => $imageUrl === '' ? $game['image_url'] : $imageUrl,
-                            'id' => $id,
                         ]);
-                        if ($statement->rowCount() === 0 && findGameById($conn, $id) === null) {
+                        if ($updatedRows === 0 && findGameById($conn, $id) === null) {
                             $game = null;
                             http_response_code(404);
                         } else {
@@ -112,8 +105,10 @@ if ($game !== null) {
             }
         }
     }
+}
 
-    $_SESSION['game_edit_token'] ??= bin2hex(random_bytes(32));
+if ($game !== null) {
+    $_SESSION['game_edit_tokens'][$id] ??= bin2hex(random_bytes(32));
 }
 
 $pageTitle = 'Game bewerken | GameSpark';
@@ -132,7 +127,7 @@ require __DIR__ . '/resources/views/components/header.php';
         <?php else: ?>
             <h1 id="game-edit-title">Game bewerken</h1>
             <form class="game-form game-edit-form" action="game-edit.php?id=<?= $id ?>" method="post" novalidate>
-                <input type="hidden" name="game_edit_token" value="<?= escapeHtml($_SESSION['game_edit_token']) ?>">
+                <input type="hidden" name="game_edit_token" value="<?= escapeHtml($_SESSION['game_edit_tokens'][$id]) ?>">
                 <?php if ($message !== ''): ?>
                     <p class="message" role="alert"><?= escapeHtml($message) ?></p>
                 <?php endif; ?>
