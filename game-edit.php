@@ -90,7 +90,7 @@ if ($game !== null) {
                             http_response_code(404);
                         } else {
                             $_SESSION['game_updated_id'] = $id;
-                            header('Location: game.php?id=' . $id, true, 303);
+                            header('Location: games.php#game-' . $id, true, 303);
                             exit;
                         }
                     }

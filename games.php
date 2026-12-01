@@ -30,7 +30,8 @@ $query .= ' ORDER BY ' . $sortOptions[$sort][1];
 require_once __DIR__ . '/app/load-games.php';
 require_once __DIR__ . '/app/session.php';
 $gameCreated = $_SESSION['game_created'] ?? false;
-unset($_SESSION['game_created']);
+$gameUpdated = isset($_SESSION['game_updated_id']);
+unset($_SESSION['game_created'], $_SESSION['game_updated_id']);
 
 require __DIR__ . '/resources/views/components/header.php';
 ?>
@@ -40,6 +41,9 @@ require __DIR__ . '/resources/views/components/header.php';
 
         <?php if ($gameCreated): ?>
             <p class="message game-success" role="status">Game toegevoegd.</p>
+        <?php endif; ?>
+        <?php if ($gameUpdated): ?>
+            <p class="message game-success" role="status">Game opgeslagen.</p>
         <?php endif; ?>
 
         <form class="game-filters" method="get" action="games.php">

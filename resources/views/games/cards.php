@@ -6,12 +6,13 @@
     <ul class="game-grid">
         <?php foreach ($games as $game): ?>
             <li>
-                <a class="game-card" href="game.php?id=<?= (int) $game['id'] ?>">
+                <a class="game-card" id="game-<?= (int) $game['id'] ?>" href="game.php?id=<?= (int) $game['id'] ?>">
                     <?php require __DIR__ . '/cover.php'; ?>
                     <div class="game-card-content">
                         <h3><?= escapeHtml($game['name']) ?></h3>
                         <p class="game-meta">
                             <?= escapeHtml($game['platform']) ?><?php if (!empty($game['genre'])): ?> · <?= escapeHtml($game['genre']) ?><?php endif; ?>
+                            <?php if ($activePage === 'games'): ?> · <?= (int) $game['release_year'] ?><?php endif; ?>
                         </p>
                         <?php require __DIR__ . '/rating.php'; ?>
                         <span class="status-label"><?= escapeHtml($game['status']) ?></span>
