@@ -41,7 +41,14 @@ require __DIR__ . '/resources/views/components/header.php';
                                 <span><strong><?= escapeHtml($game['name']) ?></strong> <span class="admin-game-year"><?= (int) $game['release_year'] ?></span></span>
                                 <?php require __DIR__ . '/resources/views/games/rating.php'; ?>
                             </a>
-                            <?php require __DIR__ . '/resources/views/games/edit-link.php'; ?>
+                            <div class="admin-game-actions">
+                                <?php require __DIR__ . '/resources/views/games/edit-link.php'; ?>
+                                <a class="button game-delete-link" href="game-delete.php?id=<?= (int) $game['id'] ?>" aria-label="Verwijderen: <?= escapeHtml($game['name']) ?> (<?= (int) $game['release_year'] ?>)">
+                                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7 M14 10v7"/>
+                                    </svg>
+                                </a>
+                            </div>
                         </li>
                     <?php endforeach; ?>
                 </ul>

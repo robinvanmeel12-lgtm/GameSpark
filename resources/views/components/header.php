@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../../app/helpers.php';
 require_once __DIR__ . '/../../../app/admin-auth.php';
 $accountPage = isAdminLoggedIn() ? 'admin' : 'login';
 $accountLabel = $accountPage === 'admin' ? 'Admin' : 'Inloggen';
-$accountActive = $activePage === $accountPage || ($accountPage === 'admin' && in_array($activePage, ['admin-games', 'game-create', 'game-edit'], true));
+$accountActive = $activePage === $accountPage || ($accountPage === 'admin' && in_array($activePage, ['admin-games', 'game-create', 'game-edit', 'game-delete'], true));
 ?>
 <!DOCTYPE html>
 <html lang="nl">
