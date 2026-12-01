@@ -5,8 +5,9 @@ if (!isset($pageTitle, $activePage)) {
 }
 
 require_once __DIR__ . '/../../../app/helpers.php';
-require_once __DIR__ . '/../../../app/session.php';
-$loginLabel = isset($_SESSION['admin_id']) ? 'Admin' : 'Inloggen';
+require_once __DIR__ . '/../../../app/admin-auth.php';
+$accountPage = isAdminLoggedIn() ? 'admin' : 'login';
+$accountLabel = $accountPage === 'admin' ? 'Admin' : 'Inloggen';
 ?>
 <!DOCTYPE html>
 <html lang="nl">
@@ -28,7 +29,7 @@ $loginLabel = isset($_SESSION['admin_id']) ? 'Admin' : 'Inloggen';
         <nav class="desktop-nav" aria-label="Hoofdnavigatie">
             <a href="index.php"<?= $activePage === 'home' ? ' aria-current="page"' : '' ?>>Home</a>
             <a href="games.php"<?= $activePage === 'games' ? ' aria-current="page"' : '' ?>>Games</a>
-            <a href="login.php"<?= $activePage === 'login' ? ' aria-current="page"' : '' ?>><?= $loginLabel ?></a>
+            <a href="<?= $accountPage ?>.php"<?= $activePage === $accountPage ? ' aria-current="page"' : '' ?>><?= $accountLabel ?></a>
         </nav>
 
         <details class="mobile-menu">
@@ -36,7 +37,7 @@ $loginLabel = isset($_SESSION['admin_id']) ? 'Admin' : 'Inloggen';
             <nav aria-label="Mobiele navigatie">
                 <a href="index.php"<?= $activePage === 'home' ? ' aria-current="page"' : '' ?>>Home</a>
                 <a href="games.php"<?= $activePage === 'games' ? ' aria-current="page"' : '' ?>>Games</a>
-                <a href="login.php"<?= $activePage === 'login' ? ' aria-current="page"' : '' ?>><?= $loginLabel ?></a>
+                <a href="<?= $accountPage ?>.php"<?= $activePage === $accountPage ? ' aria-current="page"' : '' ?>><?= $accountLabel ?></a>
             </nav>
         </details>
     </div>
