@@ -1,12 +1,23 @@
 <?php
 
+require_once __DIR__ . '/app/game-data.php';
+
 $activePage = 'games';
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-$query = 'SELECT * FROM gamedata WHERE id = :id';
-$parameters = ['id' => $id ?: 0];
-require_once __DIR__ . '/app/load-games.php';
+$game = null;
+$databaseUnavailable = false;
 
-$game = $games[0] ?? null;
+if ($id) {
+    try {
+        require_once __DIR__ . '/config/conn.php';
+        $game = findGameById($conn, $id);
+    } catch (RuntimeException $exception) {
+        error_log('GameSpark could not load a game: ' . $exception->getMessage());
+        http_response_code(503);
+        $databaseUnavailable = true;
+    }
+}
+
 $pageTitle = ($game['name'] ?? 'Game') . ' | GameSpark';
 if ($game === null && !$databaseUnavailable) {
     http_response_code(404);
