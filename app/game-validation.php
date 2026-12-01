@@ -28,7 +28,7 @@ function validateGame(
         $errors['platform'] = 'Gebruik maximaal 100 tekens voor het platform.';
     }
 
-    // Older games can have empty values in the three nullable columns.
+    // Older games can have no genre or rating.
     if ($genre === '' && ($existingGame === null || (string) $existingGame['genre'] !== '')) {
         $errors['genre'] = 'Vul een genre in.';
     } elseif (mb_strlen($genre) > 100) {
@@ -51,9 +51,7 @@ function validateGame(
         $errors['rating'] = 'Vul een beoordeling van 1 tot 10 in met maximaal één decimaal.';
     }
 
-    if ($imageUrl === '' && ($existingGame === null || (string) $existingGame['image_url'] !== '')) {
-        $errors['image_url'] = 'Vul een afbeeldings-URL in.';
-    } elseif ($imageUrl !== '' && (mb_strlen($imageUrl) > 2048 || !isGameImageUrl($imageUrl))) {
+    if ($imageUrl !== '' && (mb_strlen($imageUrl) > 2048 || !isGameImageUrl($imageUrl))) {
         $errors['image_url'] = 'Vul een geldige afbeeldings-URL in die begint met http:// of https://.';
     }
 
