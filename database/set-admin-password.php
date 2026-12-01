@@ -25,7 +25,7 @@ $statement = $conn->prepare($query);
 
 // 4. Execute
 $statement->execute([
-    'username' => 'admin',
+    'username' => 'gamesperk',
     'password_hash' => $passwordHash,
     'new_password_hash' => $passwordHash,
 ]);
