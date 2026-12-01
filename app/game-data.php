@@ -32,3 +32,12 @@ function updateGame(PDO $conn, int $id, array $values): int
 
     return $statement->rowCount();
 }
+
+function deleteGameById(PDO $conn, int $id): bool
+{
+    $query = 'DELETE FROM gamedata WHERE id = :id';
+    $statement = $conn->prepare($query);
+    $statement->execute(['id' => $id]);
+
+    return $statement->rowCount() === 1;
+}

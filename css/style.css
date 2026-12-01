@@ -137,6 +137,8 @@ button, input, select { color: inherit; font: inherit; }
 
 .button-primary { background: var(--plum); color: var(--alabaster); }
 .button-primary:hover { background: var(--blackberry); border-color: var(--border); }
+.button-danger { background: var(--blackberry); color: var(--alabaster); cursor: pointer; }
+.button-danger:hover { background: var(--black); }
 .button-secondary { border-color: var(--blackberry); background: var(--alabaster); color: var(--blackberry); }
 .button-secondary:hover, .game-card:hover .card-action { background: var(--soft-plum); }
 .button-outline { border-color: var(--alabaster); background: #2e1c2b75; color: var(--alabaster); }
@@ -229,7 +231,6 @@ button, input, select { color: inherit; font: inherit; }
 .admin-all-games-link { margin-top: 16px; }
 .game-delete-confirmation { max-width: 560px; margin-top: 16px; overflow-wrap: anywhere; }
 .game-delete-confirmation .game-form-actions { margin-top: 16px; }
-.game-delete-confirmation button:disabled { border-color: var(--border); background: var(--soft-plum); color: var(--muted); }
 
 .game-filters {
     display: flex;
