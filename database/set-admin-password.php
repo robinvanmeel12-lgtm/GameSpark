@@ -15,6 +15,7 @@ if ($password === '' || strlen($password) > 72 || str_contains($password, "\0"))
 require_once __DIR__ . '/../config/conn.php';
 
 // 2. Maak een hash en gebruik die in de query.
+$username = 'gamesperk';
 $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 $query = 'INSERT INTO admins (username, password_hash)
           VALUES (:username, :password_hash)
@@ -25,9 +26,9 @@ $statement = $conn->prepare($query);
 
 // 4. Execute
 $statement->execute([
-    'username' => 'gamesperk',
+    'username' => $username,
     'password_hash' => $passwordHash,
     'new_password_hash' => $passwordHash,
 ]);
 
-echo "Wachtwoordhash opgeslagen voor admin.\n";
+echo "Wachtwoordhash opgeslagen voor $username.\n";

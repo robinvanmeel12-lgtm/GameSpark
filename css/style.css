@@ -154,12 +154,13 @@ button, input, select { color: inherit; font: inherit; }
 }
 
 .login-page { max-width: 440px; }
+.game-create-page { max-width: 560px; }
 
-.login-form { display: grid; gap: 16px; margin-top: 24px; }
-.login-field { display: grid; gap: 4px; }
-.login-field label { font-size: 0.875rem; font-weight: 650; }
+.login-form, .game-form, .admin-actions { display: grid; gap: 16px; margin-top: 24px; }
+.login-field, .game-field { display: grid; gap: 4px; }
+.login-field label, .game-field label { font-size: 0.875rem; font-weight: 650; }
 
-.login-field input {
+.login-field input, .game-field input, .game-field select {
     width: 100%;
     min-height: 44px;
     padding: 8px 12px;
@@ -168,7 +169,9 @@ button, input, select { color: inherit; font: inherit; }
     background: #f5f1f4;
 }
 
-.login-form button { cursor: pointer; }
+.login-form button, .game-form button, .admin-actions button { cursor: pointer; }
+.admin-actions button { width: 100%; }
+.game-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
 
 .game-filters {
     display: flex;
