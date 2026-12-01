@@ -8,6 +8,7 @@ require_once __DIR__ . '/../../../app/helpers.php';
 require_once __DIR__ . '/../../../app/admin-auth.php';
 $accountPage = isAdminLoggedIn() ? 'admin' : 'login';
 $accountLabel = $accountPage === 'admin' ? 'Admin' : 'Inloggen';
+$accountActive = $activePage === $accountPage || ($accountPage === 'admin' && $activePage === 'game-create');
 ?>
 <!DOCTYPE html>
 <html lang="nl">
@@ -29,7 +30,7 @@ $accountLabel = $accountPage === 'admin' ? 'Admin' : 'Inloggen';
         <nav class="desktop-nav" aria-label="Hoofdnavigatie">
             <a href="index.php"<?= $activePage === 'home' ? ' aria-current="page"' : '' ?>>Home</a>
             <a href="games.php"<?= $activePage === 'games' ? ' aria-current="page"' : '' ?>>Games</a>
-            <a href="<?= $accountPage ?>.php"<?= $activePage === $accountPage ? ' aria-current="page"' : '' ?>><?= $accountLabel ?></a>
+            <a href="<?= $accountPage ?>.php"<?= $accountActive ? ' aria-current="page"' : '' ?>><?= $accountLabel ?></a>
         </nav>
 
         <details class="mobile-menu">
@@ -37,7 +38,13 @@ $accountLabel = $accountPage === 'admin' ? 'Admin' : 'Inloggen';
             <nav aria-label="Mobiele navigatie">
                 <a href="index.php"<?= $activePage === 'home' ? ' aria-current="page"' : '' ?>>Home</a>
                 <a href="games.php"<?= $activePage === 'games' ? ' aria-current="page"' : '' ?>>Games</a>
+                <?php if ($accountPage === 'admin'): ?>
+                    <a href="game-create.php"<?= $activePage === 'game-create' ? ' aria-current="page"' : '' ?>><span class="add-icon" aria-hidden="true">+</span> Game toevoegen</a>
+                <?php endif; ?>
                 <a href="<?= $accountPage ?>.php"<?= $activePage === $accountPage ? ' aria-current="page"' : '' ?>><?= $accountLabel ?></a>
+                <?php if ($accountPage === 'admin'): ?>
+                    <?php require __DIR__ . '/logout-form.php'; ?>
+                <?php endif; ?>
             </nav>
         </details>
     </div>

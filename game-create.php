@@ -67,11 +67,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pageTitle = 'Game toevoegen | GameSpark';
-$activePage = 'admin';
+$activePage = 'game-create';
 require __DIR__ . '/resources/views/components/header.php';
 ?>
-<main class="page-shell game-create-page" id="inhoud">
-    <section class="content-panel" aria-labelledby="game-create-title">
+<main class="page-shell admin-layout" id="inhoud">
+    <?php require __DIR__ . '/resources/views/components/admin-sidebar.php'; ?>
+    <section class="admin-content" aria-labelledby="game-create-title">
         <h1 id="game-create-title">Game toevoegen</h1>
         <form class="game-form" action="game-create.php" method="post">
             <input type="hidden" name="game_create_token" value="<?= escapeHtml($_SESSION['game_create_token']) ?>">
