@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'release_year' => (int) $cleanReleaseYear,
                 'status' => $status,
                 'rating' => $cleanRating,
-                'image_url' => $cleanImageUrl,
+                'image_url' => $cleanImageUrl === '' ? null : $cleanImageUrl,
             ]);
 
             $_SESSION['game_created'] = true;

@@ -76,7 +76,7 @@ if ($game !== null) {
                             'release_year' => (int) $releaseYear,
                             'status' => $status,
                             'rating' => $cleanRating === '' ? $game['rating'] : $cleanRating,
-                            'image_url' => $imageUrl === '' ? $game['image_url'] : $imageUrl,
+                            'image_url' => $imageUrl === '' ? null : $imageUrl,
                         ]);
                         if ($updatedRows === 0 && findGameById($conn, $id) === null) {
                             $game = null;
