@@ -11,6 +11,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
 }
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$returnUrl = ($_GET['from'] ?? '') === 'dashboard' ? 'admin.php' : 'admin.php?games=all';
 $game = null;
 $databaseUnavailable = false;
 
@@ -41,14 +42,14 @@ require __DIR__ . '/resources/views/components/header.php';
             <?php require __DIR__ . '/resources/views/components/database-error.php'; ?>
         <?php elseif ($game === null): ?>
             <h1 id="game-delete-title">Game niet gevonden</h1>
-            <a class="button button-secondary back-link" href="admin.php?games=all">← Terug naar beheer</a>
+            <a class="button button-secondary back-link" href="<?= escapeHtml($returnUrl) ?>">← Terug naar beheer</a>
         <?php else: ?>
             <h1 id="game-delete-title">Game verwijderen?</h1>
             <div class="message game-delete-confirmation">
                 <p><strong><?= escapeHtml($game['name']) ?></strong> (<?= (int) $game['release_year'] ?>)</p>
                 <p>Verwijderen is nog niet beschikbaar.</p>
                 <div class="game-form-actions">
-                    <a class="button button-secondary" href="admin.php?games=all">Annuleren</a>
+                    <a class="button button-secondary" href="<?= escapeHtml($returnUrl) ?>">Annuleren</a>
                     <button class="button" type="button" disabled>Verwijderen</button>
                 </div>
             </div>
