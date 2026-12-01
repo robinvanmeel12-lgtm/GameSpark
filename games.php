@@ -28,11 +28,20 @@ if ($search !== '') {
 $query .= ' ORDER BY ' . $sortOptions[$sort][1];
 
 require_once __DIR__ . '/app/load-games.php';
+require_once __DIR__ . '/app/session.php';
+$gameCreated = $_SESSION['game_created'] ?? false;
+unset($_SESSION['game_created']);
+
 require __DIR__ . '/resources/views/components/header.php';
 ?>
 <main class="page-shell" id="inhoud">
     <section class="content-panel" aria-labelledby="games-title">
         <h1 id="games-title">Games</h1>
+
+        <?php if ($gameCreated): ?>
+            <p class="message game-success" role="status">Game toegevoegd.</p>
+        <?php endif; ?>
+
         <form class="game-filters" method="get" action="games.php">
             <div class="search-field">
                 <button class="search-button" type="submit" aria-label="Zoeken"></button>

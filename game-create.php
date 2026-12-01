@@ -49,8 +49,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'status' => $status,
             ]);
 
-            $gameId = (int) $conn->lastInsertId();
-            header('Location: game.php?id=' . $gameId, true, 303);
+            $_SESSION['game_created'] = true;
+            header('Location: games.php', true, 303);
             exit;
         } catch (RuntimeException $exception) {
             if ($exception instanceof PDOException && ($exception->errorInfo[1] ?? null) === 1062) {

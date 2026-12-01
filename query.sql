@@ -13,7 +13,7 @@ CREATE TABLE gamespark.gamedata (
 
 -- CONSTRAINTS added
 
-ALTER TABLE 'gamespark'.'gamedata'
-    ADD CONSTRAINT 'unique_game' UNIQUE ('name', 'release_year'),
-    ADD CONSTRAINT 'valid_release_year' CHECK ('release_year' BETWEEN 1000 AND 9999),
-    ADD CONSTRAINT 'valid_rating' CHECK ('rating' BETWEEN 1 AND 10);
+ALTER TABLE gamespark.gamedata
+    ADD CONSTRAINT unique_game UNIQUE (name, release_year),
+    ADD CONSTRAINT valid_release_year CHECK (release_year BETWEEN 1000 AND 9999),
+    ADD CONSTRAINT valid_rating CHECK (rating BETWEEN 1 AND 10);

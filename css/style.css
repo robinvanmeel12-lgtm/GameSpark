@@ -342,6 +342,7 @@ button, input, select { color: inherit; font: inherit; }
 
 .message { padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--alabaster); color: var(--black); }
 .message p { margin-top: 8px; }
+.game-success { margin-top: 16px; }
 .retry-link { margin-top: 16px; }
 .home-page .message a:focus-visible { outline-color: var(--blackberry); }
 
