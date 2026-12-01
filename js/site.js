@@ -1,6 +1,5 @@
-const sortField = document.querySelector('[data-auto-submit]');
-if (sortField) {
-    sortField.addEventListener('change', () => sortField.form.requestSubmit());
+for (const field of document.querySelectorAll('[data-auto-submit]')) {
+    field.addEventListener('change', () => field.form.requestSubmit());
 }
 
 for (const cover of document.querySelectorAll('.cover-image')) {

@@ -1,33 +1,70 @@
 <?php
 
+require_once __DIR__ . '/app/game-validation.php';
+
 $pageTitle = 'Games | GameSpark';
 $activePage = 'games';
 $search = $_GET['q'] ?? '';
 $search = is_string($search) ? trim($search) : '';
+$genre = $_GET['genre'] ?? '';
+$genre = is_string($genre) ? trim($genre) : '';
+$status = trim((string) filter_input(INPUT_GET, 'status'));
+$minRating = trim((string) filter_input(INPUT_GET, 'rating_min'));
+$maxRating = trim((string) filter_input(INPUT_GET, 'rating_max'));
 
-$sortOptions = [
-    'latest' => ['Nieuwste', 'id DESC'],
-    'name-asc' => ['Naam A–Z', 'name ASC, id DESC'],
-    'name-desc' => ['Naam Z–A', 'name DESC, id DESC'],
-    'year-desc' => ['Releasejaar aflopend', 'release_year DESC, id DESC'],
-    'year-asc' => ['Releasejaar oplopend', 'release_year ASC, id DESC'],
-    'rating-desc' => ['Rating hoog–laag', 'rating DESC, id DESC'],
-    'rating-asc' => ['Rating laag–hoog', 'rating IS NULL, rating ASC, id DESC'],
-];
-$sort = $_GET['sort'] ?? 'latest';
-if (!is_string($sort) || !isset($sortOptions[$sort])) {
-    $sort = 'latest';
+$ratingOptions = ['options' => ['min_range' => 1, 'max_range' => 10]];
+$min = filter_var(str_replace(',', '.', $minRating), FILTER_VALIDATE_FLOAT, $ratingOptions);
+$max = filter_var(str_replace(',', '.', $maxRating), FILTER_VALIDATE_FLOAT, $ratingOptions);
+$ratingError = '';
+if (($minRating !== '' && $min === false) || ($maxRating !== '' && $max === false)) {
+    $ratingError = 'Vul een beoordeling van 1 tot 10 in.';
+} elseif ($min !== false && $max !== false && $min > $max) {
+    $ratingError = 'De minimumbeoordeling mag niet hoger zijn dan de maximumbeoordeling.';
 }
 
 $query = 'SELECT * FROM gamedata';
+$conditions = [];
 $parameters = [];
 if ($search !== '') {
-    $query .= ' WHERE LOCATE(:name, name) > 0 OR CAST(release_year AS CHAR) = :year';
+    $conditions[] = '(LOCATE(:name, name) > 0 OR CAST(release_year AS CHAR) = :year)';
     $parameters = ['name' => $search, 'year' => $search];
 }
-$query .= ' ORDER BY ' . $sortOptions[$sort][1];
+if ($genre !== '') {
+    $conditions[] = 'TRIM(genre) = :genre';
+    $parameters['genre'] = $genre;
+}
+if ($status !== '') {
+    $conditions[] = 'status = :status';
+    $parameters['status'] = $status;
+}
+if ($min !== false) {
+    $conditions[] = 'rating >= :rating_min';
+    $parameters['rating_min'] = $min;
+}
+if ($max !== false) {
+    $conditions[] = 'rating <= :rating_max';
+    $parameters['rating_max'] = $max;
+}
+if ($conditions !== []) {
+    $query .= ' WHERE ' . implode(' AND ', $conditions);
+}
+$query .= ' ORDER BY id DESC';
+$hasFilters = $conditions !== [] || $ratingError !== '';
 
 require_once __DIR__ . '/app/load-games.php';
+
+$genres = [];
+if (!$databaseUnavailable) {
+    try {
+        $genres = $conn->query("SELECT DISTINCT TRIM(genre) AS genre FROM gamedata WHERE TRIM(genre) <> '' ORDER BY genre")
+            ->fetchAll(PDO::FETCH_COLUMN);
+    } catch (RuntimeException $exception) {
+        error_log('GameSpark could not load game genres: ' . $exception->getMessage());
+        http_response_code(503);
+        $databaseUnavailable = true;
+    }
+}
+
 require_once __DIR__ . '/app/session.php';
 $gameCreated = $_SESSION['game_created'] ?? false;
 $gameUpdated = isset($_SESSION['game_updated_id']);
@@ -47,22 +84,58 @@ require __DIR__ . '/resources/views/components/header.php';
         <?php endif; ?>
 
         <form class="game-filters" method="get" action="games.php">
-            <div class="search-field">
-                <button class="search-button" type="submit" aria-label="Zoeken"></button>
-                <input type="search" name="q" aria-label="Zoek op naam of releasejaar" placeholder="Zoek een game..." value="<?= escapeHtml($search) ?>">
+            <div class="game-filter-row">
+                <div class="search-field">
+                    <button class="search-button" type="submit" aria-label="Zoeken"></button>
+                    <input type="search" name="q" aria-label="Zoek op naam of releasejaar" placeholder="Zoek een game..." value="<?= escapeHtml($search) ?>">
+                </div>
+                <label class="sort-field">
+                    Sorteer op
+                    <select name="genre" data-auto-submit>
+                        <option value="">Alle genres</option>
+                        <?php foreach ($genres as $option): ?>
+                            <option value="<?= escapeHtml($option) ?>"<?= $option === $genre ? ' selected' : '' ?>><?= escapeHtml($option) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
             </div>
-            <label class="sort-field">
-                Sorteer op
-                <select name="sort" data-auto-submit>
-                    <?php foreach ($sortOptions as $value => [$label]): ?>
-                        <option value="<?= escapeHtml($value) ?>"<?= $value === $sort ? ' selected' : '' ?>><?= escapeHtml($label) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
+
+            <div class="game-filter-row game-filter-options">
+                <label class="sort-field">
+                    Status
+                    <select name="status" data-auto-submit>
+                        <option value="">Alle statussen</option>
+                        <?php foreach (GAME_STATUSES as $option): ?>
+                            <option value="<?= escapeHtml($option) ?>"<?= $option === $status ? ' selected' : '' ?>><?= escapeHtml($option) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+
+                <fieldset class="rating-filter">
+                    <legend>Beoordeling (1–10)</legend>
+                    <label class="game-field">
+                        Minimum
+                        <input type="text" inputmode="decimal" name="rating_min" value="<?= escapeHtml($minRating) ?>"<?= $ratingError !== '' ? ' aria-invalid="true" aria-describedby="rating-filter-error"' : '' ?>>
+                    </label>
+                    <label class="game-field">
+                        Maximum
+                        <input type="text" inputmode="decimal" name="rating_max" value="<?= escapeHtml($maxRating) ?>"<?= $ratingError !== '' ? ' aria-invalid="true" aria-describedby="rating-filter-error"' : '' ?>>
+                    </label>
+                </fieldset>
+
+                <div class="game-filter-actions">
+                    <button class="button button-primary" type="submit">Filters toepassen</button>
+                    <?php if ($hasFilters): ?>
+                        <a class="button button-secondary" href="games.php">Wis filters</a>
+                    <?php endif; ?>
+                </div>
+            </div>
         </form>
 
-        <?php if (!$databaseUnavailable && $games === [] && $search !== ''): ?>
-            <p class="message">Geen games gevonden voor ‘<?= escapeHtml($search) ?>’. <a href="games.php">Bekijk alle games</a>.</p>
+        <?php if ($ratingError !== '' && !$databaseUnavailable): ?>
+            <p class="message" id="rating-filter-error" role="alert"><?= escapeHtml($ratingError) ?></p>
+        <?php elseif (!$databaseUnavailable && $games === [] && $hasFilters): ?>
+            <p class="message" role="status">Geen games gevonden voor deze selectie.</p>
         <?php else: ?>
             <?php require __DIR__ . '/resources/views/games/cards.php'; ?>
         <?php endif; ?>
