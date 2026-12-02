@@ -13,6 +13,8 @@ if (!in_array($method, ['GET', 'HEAD', 'POST'], true)) {
 }
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$fromDashboard = ($_GET['from'] ?? '') === 'dashboard';
+$returnUrl = $fromDashboard ? 'admin.php' : 'admin.php?games=all';
 $game = null;
 $databaseUnavailable = false;
 
@@ -123,10 +125,10 @@ require __DIR__ . '/resources/views/components/header.php';
             <?php require __DIR__ . '/resources/views/components/database-error.php'; ?>
         <?php elseif ($game === null): ?>
             <h1 id="game-edit-title">Game niet gevonden</h1>
-            <a class="button button-secondary back-link" href="games.php">← Terug naar games</a>
+            <a class="button button-secondary back-link" href="<?= escapeHtml($returnUrl) ?>">← Terug naar beheer</a>
         <?php else: ?>
             <h1 id="game-edit-title">Game bewerken</h1>
-            <form class="game-form game-edit-form" action="game-edit.php?id=<?= $id ?>" method="post" novalidate>
+            <form class="game-form game-edit-form" action="game-edit.php?id=<?= $id ?><?= $fromDashboard ? '&amp;from=dashboard' : '' ?>" method="post" novalidate>
                 <input type="hidden" name="game_edit_token" value="<?= escapeHtml($_SESSION['game_edit_tokens'][$id]) ?>">
                 <?php if ($message !== ''): ?>
                     <p class="message" role="alert"><?= escapeHtml($message) ?></p>
@@ -139,7 +141,7 @@ require __DIR__ . '/resources/views/components/header.php';
                     <?php require __DIR__ . '/resources/views/games/form-fields.php'; ?>
                 </div>
                 <div class="game-form-actions">
-                    <a class="button button-secondary" href="game.php?id=<?= $id ?>">Annuleren</a>
+                    <a class="button button-secondary" href="<?= escapeHtml($returnUrl) ?>">Annuleren</a>
                     <button class="button button-primary" type="submit">Opslaan</button>
                 </div>
             </form>
