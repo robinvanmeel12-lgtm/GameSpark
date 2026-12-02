@@ -173,6 +173,8 @@ button, input, select, textarea { color: inherit; font: inherit; }
 }
 
 .game-field textarea { resize: vertical; }
+.game-note-count { font-size: 0.875rem; }
+.game-note-count:not(.game-field-error) { color: var(--muted); }
 
 .login-form button, .game-form button, .admin-logout button { cursor: pointer; }
 .game-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }

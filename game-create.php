@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $status = (string) filter_input(INPUT_POST, 'status');
     $rating = (string) filter_input(INPUT_POST, 'rating');
     $imageUrl = (string) filter_input(INPUT_POST, 'image_url');
-    $note = (string) filter_input(INPUT_POST, 'note');
+    $note = normalizeGameNote((string) filter_input(INPUT_POST, 'note'));
     $token = filter_input(INPUT_POST, 'game_create_token');
     $sessionToken = $_SESSION['game_create_token'] ?? '';
 

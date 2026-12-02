@@ -44,7 +44,7 @@ if ($game !== null) {
     $status = $game['status'];
     $rating = (string) ($game['rating'] ?? '');
     $imageUrl = $game['image_url'] ?? '';
-    $note = $game['note'] ?? '';
+    $note = normalizeGameNote($game['note'] ?? '');
 
     if ($method === 'POST') {
         $token = filter_input(INPUT_POST, 'game_edit_token');
@@ -62,7 +62,7 @@ if ($game !== null) {
             $rating = trim((string) filter_input(INPUT_POST, 'rating'));
             $imageUrl = trim((string) filter_input(INPUT_POST, 'image_url'));
             $submittedNote = filter_input(INPUT_POST, 'note');
-            $note = is_string($submittedNote) ? $submittedNote : $note;
+            $note = is_string($submittedNote) ? normalizeGameNote($submittedNote) : $note;
             $cleanRating = str_replace(',', '.', $rating);
 
             $errors = validateGame($name, $platform, $genre, $releaseYear, $status, $cleanRating, $imageUrl, $game, $note);

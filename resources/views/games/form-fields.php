@@ -58,9 +58,11 @@ if (!isset($errors)) {
 </div>
 
 <div class="game-field">
+    <?php $noteLength = mb_strlen($note, 'UTF-8'); ?>
     <label for="note">Notitie (optioneel)</label>
-    <textarea id="note" name="note" rows="4" maxlength="<?= GAME_NOTE_MAX_LENGTH ?>"<?= isset($errors['note']) ? ' aria-invalid="true" aria-describedby="note-error"' : '' ?>>
+    <textarea id="note" name="note" rows="4" data-note-limit="<?= GAME_NOTE_MAX_LENGTH ?>" aria-describedby="note-count<?= isset($errors['note']) ? ' note-error' : '' ?>"<?= isset($errors['note']) ? ' aria-invalid="true"' : '' ?>>
 <?= escapeHtml($note) ?></textarea>
+    <p class="game-note-count<?= $noteLength > GAME_NOTE_MAX_LENGTH ? ' game-field-error' : '' ?>" id="note-count" aria-live="polite"><?= $noteLength ?> / <?= GAME_NOTE_MAX_LENGTH ?> tekens<?= $noteLength > GAME_NOTE_MAX_LENGTH ? ' · te veel' : '' ?></p>
     <?php if (isset($errors['note'])): ?>
         <p class="game-field-error" id="note-error"><?= escapeHtml($errors['note']) ?></p>
     <?php endif; ?>
