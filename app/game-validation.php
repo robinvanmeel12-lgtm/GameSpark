@@ -4,6 +4,7 @@ require_once __DIR__ . '/helpers.php';
 
 const GAME_STATUSES = ['Wishlist', 'In bezit', 'Speelt nu', 'Uitgespeeld'];
 const GAME_NOTE_MAX_LENGTH = 280;
+const GAME_RECOMMENDED_BY_MAX_LENGTH = 100;
 
 function normalizeGameNote(string $note): string
 {
@@ -19,7 +20,8 @@ function validateGame(
     string $rating,
     string $imageUrl,
     ?array $existingGame = null,
-    string $note = ''
+    string $note = '',
+    string $recommendedBy = ''
 ): array {
     $errors = [];
 
@@ -64,6 +66,10 @@ function validateGame(
 
     if (mb_strlen(normalizeGameNote($note), 'UTF-8') > GAME_NOTE_MAX_LENGTH) {
         $errors['note'] = 'Gebruik maximaal ' . GAME_NOTE_MAX_LENGTH . ' tekens voor de notitie.';
+    }
+
+    if (mb_strlen($recommendedBy, 'UTF-8') > GAME_RECOMMENDED_BY_MAX_LENGTH) {
+        $errors['recommended_by'] = 'Gebruik maximaal ' . GAME_RECOMMENDED_BY_MAX_LENGTH . ' tekens voor Aangeraden door.';
     }
 
     return $errors;

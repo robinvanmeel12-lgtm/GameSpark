@@ -19,6 +19,7 @@ if ($id) {
 }
 
 $pageTitle = ($game['name'] ?? 'Game') . ' | GameSpark';
+$note = $game['note'] ?? '';
 if ($game === null && !$databaseUnavailable) {
     http_response_code(404);
 }
@@ -48,8 +49,12 @@ require __DIR__ . '/resources/views/components/header.php';
             </div>
             <div class="detail-bottom">
                 <div class="review-panel">
-                    <h2>Review</h2>
-                    <p>Er is nog geen review voor deze game.</p>
+                    <h2>Notitie</h2>
+                    <?php if (trim($note) === ''): ?>
+                        <p>Er is nog geen notitie voor deze game.</p>
+                    <?php else: ?>
+                        <p class="game-detail-note"><?= escapeHtml($note) ?></p>
+                    <?php endif; ?>
                 </div>
                 <div class="score-panel">
                     <h2>Eindscore</h2>

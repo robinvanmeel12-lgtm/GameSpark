@@ -394,6 +394,7 @@ button, input, select, textarea { color: inherit; font: inherit; }
 .detail-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 0.28fr); gap: 16px; margin-top: 24px; }
 .review-panel, .score-panel { padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: #f5f1f4; }
 .review-panel p, .score-panel p { margin-top: 8px; }
+.game-detail-note { white-space: pre-wrap; overflow-wrap: anywhere; }
 .score-panel { align-self: start; text-align: center; }
 .score-panel h2 { font-size: 1.25rem; }
 .score-panel strong { color: var(--blackberry); font-size: 2rem; line-height: 1; }

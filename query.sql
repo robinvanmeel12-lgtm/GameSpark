@@ -14,7 +14,8 @@ CREATE TABLE
         ) NOT NULL,
         rating DECIMAL(3, 1) NULL,
         image_url VARCHAR(2048) NULL,
-        note VARCHAR(2000) NULL
+        note VARCHAR(2000) NULL,
+        recommended_by VARCHAR(100) NULL
     ) ENGINE = InnoDB;
 
 -- CONSTRAINTS added

@@ -68,3 +68,11 @@ if (!isset($errors)) {
     <?php endif; ?>
 </div>
 
+<div class="game-field">
+    <label for="recommended_by">Aangeraden door (optioneel)</label>
+    <input type="text" id="recommended_by" name="recommended_by" maxlength="<?= GAME_RECOMMENDED_BY_MAX_LENGTH ?>" value="<?= escapeHtml($recommendedBy) ?>"<?= isset($errors['recommended_by']) ? ' aria-invalid="true" aria-describedby="recommended_by-error"' : '' ?>>
+    <?php if (isset($errors['recommended_by'])): ?>
+        <p class="game-field-error" id="recommended_by-error"><?= escapeHtml($errors['recommended_by']) ?></p>
+    <?php endif; ?>
+</div>
+

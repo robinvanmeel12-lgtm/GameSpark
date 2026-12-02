@@ -12,6 +12,7 @@ $status = '';
 $rating = '';
 $imageUrl = '';
 $note = '';
+$recommendedBy = '';
 $message = '';
 $errors = [];
 
@@ -24,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $rating = (string) filter_input(INPUT_POST, 'rating');
     $imageUrl = (string) filter_input(INPUT_POST, 'image_url');
     $note = normalizeGameNote((string) filter_input(INPUT_POST, 'note'));
+    $recommendedBy = trim((string) filter_input(INPUT_POST, 'recommended_by'));
     $token = filter_input(INPUT_POST, 'game_create_token');
     $sessionToken = $_SESSION['game_create_token'] ?? '';
 
@@ -37,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($sessionToken === '' || !is_string($token) || !hash_equals($sessionToken, $token)) {
         http_response_code(403);
         $message = 'Beveiligingscontrole mislukt. Probeer het opnieuw.';
-    } elseif (($errors = validateGame($cleanName, $cleanPlatform, $cleanGenre, $cleanReleaseYear, $status, $cleanRating, $cleanImageUrl, note: $note)) !== []) {
+    } elseif (($errors = validateGame($cleanName, $cleanPlatform, $cleanGenre, $cleanReleaseYear, $status, $cleanRating, $cleanImageUrl, note: $note, recommendedBy: $recommendedBy)) !== []) {
         http_response_code(422);
         $message = 'Controleer de gemarkeerde velden.';
     } else {
@@ -46,8 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             require_once __DIR__ . '/config/conn.php';
 
             // 2. Query
-            $query = 'INSERT INTO gamedata (name, platform, genre, release_year, status, rating, image_url, note)
-                      VALUES (:name, :platform, :genre, :release_year, :status, :rating, :image_url, :note)';
+            $query = 'INSERT INTO gamedata (name, platform, genre, release_year, status, rating, image_url, note, recommended_by)
+                      VALUES (:name, :platform, :genre, :release_year, :status, :rating, :image_url, :note, :recommended_by)';
 
             // 3. Prepare
             $statement = $conn->prepare($query);
@@ -62,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'rating' => $cleanRating,
                 'image_url' => $cleanImageUrl === '' ? null : $cleanImageUrl,
                 'note' => trim($note) === '' ? null : $note,
+                'recommended_by' => $recommendedBy === '' ? null : $recommendedBy,
             ]);
 
             $_SESSION['game_created'] = true;
