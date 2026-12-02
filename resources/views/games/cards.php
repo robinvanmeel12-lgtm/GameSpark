@@ -11,7 +11,7 @@
                     <div class="game-card-content">
                         <h3><?= escapeHtml($game['name']) ?></h3>
                         <p class="game-meta">
-                            <?= escapeHtml($game['platform']) ?><?php if (!empty($game['genre'])): ?> · <?= escapeHtml($game['genre']) ?><?php endif; ?>
+                            <?= escapeHtml(implode(', ', $game['platforms'])) ?><?php if (!empty($game['genre'])): ?> · <?= escapeHtml($game['genre']) ?><?php endif; ?>
                             <?php if ($activePage === 'games'): ?> · <?= (int) $game['release_year'] ?><?php endif; ?>
                         </p>
                         <?php require __DIR__ . '/rating.php'; ?>

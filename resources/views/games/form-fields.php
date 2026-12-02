@@ -13,8 +13,9 @@ if (!isset($errors)) {
 </div>
 
 <div class="game-field">
-    <label for="platform">Platform</label>
-    <input type="text" id="platform" name="platform" maxlength="100" value="<?= escapeHtml($platform) ?>" required<?= isset($errors['platform']) ? ' aria-invalid="true" aria-describedby="platform-error"' : '' ?>>
+    <label for="platforms">Platformen (één per regel)</label>
+    <textarea id="platforms" name="platforms" rows="2" required<?= isset($errors['platform']) ? ' aria-invalid="true" aria-describedby="platform-error"' : '' ?>>
+<?= escapeHtml($platformInput) ?></textarea>
     <?php if (isset($errors['platform'])): ?>
         <p class="game-field-error" id="platform-error"><?= escapeHtml($errors['platform']) ?></p>
     <?php endif; ?>

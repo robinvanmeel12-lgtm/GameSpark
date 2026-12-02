@@ -38,7 +38,7 @@ $message = '';
 
 if ($game !== null) {
     $name = $game['name'];
-    $platform = $game['platform'];
+    $platformInput = implode("\n", $game['platforms']);
     $genre = $game['genre'] ?? '';
     $releaseYear = (string) $game['release_year'];
     $status = $game['status'];
@@ -56,7 +56,8 @@ if ($game !== null) {
             $message = 'Beveiligingscontrole mislukt. Probeer het opnieuw.';
         } else {
             $name = trim((string) filter_input(INPUT_POST, 'name'));
-            $platform = trim((string) filter_input(INPUT_POST, 'platform'));
+            $platformInput = (string) filter_input(INPUT_POST, 'platforms');
+            $platforms = readPlatforms($platformInput);
             $genre = trim((string) filter_input(INPUT_POST, 'genre'));
             $releaseYear = trim((string) filter_input(INPUT_POST, 'release_year'));
             $status = (string) filter_input(INPUT_POST, 'status');
@@ -68,7 +69,7 @@ if ($game !== null) {
             $recommendedBy = is_string($submittedRecommendedBy) ? trim($submittedRecommendedBy) : $recommendedBy;
             $cleanRating = str_replace(',', '.', $rating);
 
-            $errors = validateGame($name, $platform, $genre, $releaseYear, $status, $cleanRating, $imageUrl, $game, $note, $recommendedBy);
+            $errors = validateGame($name, $platforms, $genre, $releaseYear, $status, $cleanRating, $imageUrl, $game, $note, $recommendedBy);
             if ($errors !== []) {
                 http_response_code(422);
                 $message = 'Controleer de gemarkeerde velden.';
@@ -77,9 +78,9 @@ if ($game !== null) {
                 try {
                     $duplicate = hasDuplicateGame($conn, $name, (int) $releaseYear, $id);
                     if (!$duplicate) {
-                        $updatedRows = updateGame($conn, $id, [
+                        $updated = updateGame($conn, $id, [
                             'name' => $name,
-                            'platform' => $platform,
+                            'platform' => $platforms[0],
                             'genre' => $genre === '' ? $game['genre'] : $genre,
                             'release_year' => (int) $releaseYear,
                             'status' => $status,
@@ -87,8 +88,8 @@ if ($game !== null) {
                             'image_url' => $imageUrl === '' ? null : $imageUrl,
                             'note' => trim($note) === '' ? null : $note,
                             'recommended_by' => $recommendedBy === '' ? null : $recommendedBy,
-                        ]);
-                        if ($updatedRows === 0 && findGameById($conn, $id) === null) {
+                        ], $platforms);
+                        if (!$updated) {
                             $game = null;
                             http_response_code(404);
                         } else {

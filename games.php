@@ -69,7 +69,7 @@ if ($genre !== '') {
     $parameters['genre'] = $genre;
 }
 if ($platform !== '') {
-    $conditions[] = 'TRIM(platform) = :platform';
+    $conditions[] = 'EXISTS (SELECT 1 FROM game_platforms WHERE game_id = gamedata.id AND platform = :platform)';
     $parameters['platform'] = $platform;
 }
 if ($status !== '') {
@@ -98,8 +98,7 @@ if (!$databaseUnavailable) {
     try {
         $genres = $conn->query("SELECT DISTINCT TRIM(genre) AS genre FROM gamedata WHERE TRIM(genre) <> '' ORDER BY genre")
             ->fetchAll(PDO::FETCH_COLUMN);
-        $platforms = $conn->query("SELECT DISTINCT TRIM(platform) AS platform FROM gamedata WHERE TRIM(platform) <> '' ORDER BY platform")
-            ->fetchAll(PDO::FETCH_COLUMN);
+        $platforms = getPlatformOptions($conn);
     } catch (RuntimeException $exception) {
         error_log('GameSpark could not load the game filter options: ' . $exception->getMessage());
         http_response_code(503);

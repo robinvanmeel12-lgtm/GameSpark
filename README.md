@@ -10,8 +10,7 @@ Place the project folder in a directory served by Laravel Herd. Start Herd and o
 
 Create `config/config.php` with your local MySQL settings in `$dbHost`, `$dbName`, `$dbUser`, and `$dbPass`. Set `$dbPort` if MySQL uses a port other than 3306. Start MySQL and make sure the `gamespark` database exists before opening the site.
 
-Use `query.sql` to create the games table. For an existing games table without a `note` column, run `database/add-game-note.sql` once in the configured database.
-If the existing table has no `recommended_by` column, run `database/add-game-recommended-by.sql` once in the same database.
+Select your database and run [database/query.sql](database/query.sql). If an older games table is missing `note` or `recommended_by`, run the matching `ALTER TABLE` line at the end of the file.
 
 ## Project structure
 
@@ -21,13 +20,14 @@ GameSpark/
 ├── README.md       Project notes
 ├── css/
 │   └── style.css   Site styles
-├── img/            Project images
+└── img/            Project images
+```
 
 ## Planned features
 
 - Add, edit, and delete games.
 - Track games with a status: Wishlist, Owned, Playing, or Completed.
-- Give games a rating from 1 to 5.
+- Give games a rating from 1 to 10.
 - Filter games by platform, genre, status, and rating.
 - Show game thumbnails.
 - Prevent duplicate games with the same name and release year.
