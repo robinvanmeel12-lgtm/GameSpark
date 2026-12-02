@@ -25,7 +25,7 @@ h2 { font-size: 1.5rem; }
 h3 { font-size: 1.25rem; }
 a { color: inherit; }
 img { display: block; max-width: 100%; }
-button, input, select { color: inherit; font: inherit; }
+button, input, select, textarea { color: inherit; font: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--blackberry); outline-offset: 3px; }
 
@@ -163,7 +163,7 @@ button, input, select { color: inherit; font: inherit; }
 .game-field [aria-invalid="true"] { border-color: var(--plum); }
 .login-field label, .game-field label { font-size: 0.875rem; font-weight: 650; }
 
-.login-field input, .game-field input, .game-field select {
+.login-field input, .game-field input, .game-field select, .game-field textarea {
     width: 100%;
     min-height: 44px;
     padding: 8px 12px;
@@ -171,6 +171,8 @@ button, input, select { color: inherit; font: inherit; }
     border-radius: 8px;
     background: #f5f1f4;
 }
+
+.game-field textarea { resize: vertical; }
 
 .login-form button, .game-form button, .admin-logout button { cursor: pointer; }
 .game-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }

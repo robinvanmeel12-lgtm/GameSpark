@@ -44,6 +44,7 @@ if ($game !== null) {
     $status = $game['status'];
     $rating = (string) ($game['rating'] ?? '');
     $imageUrl = $game['image_url'] ?? '';
+    $note = $game['note'] ?? '';
 
     if ($method === 'POST') {
         $token = filter_input(INPUT_POST, 'game_edit_token');
@@ -60,9 +61,11 @@ if ($game !== null) {
             $status = (string) filter_input(INPUT_POST, 'status');
             $rating = trim((string) filter_input(INPUT_POST, 'rating'));
             $imageUrl = trim((string) filter_input(INPUT_POST, 'image_url'));
+            $submittedNote = filter_input(INPUT_POST, 'note');
+            $note = is_string($submittedNote) ? $submittedNote : $note;
             $cleanRating = str_replace(',', '.', $rating);
 
-            $errors = validateGame($name, $platform, $genre, $releaseYear, $status, $cleanRating, $imageUrl, $game);
+            $errors = validateGame($name, $platform, $genre, $releaseYear, $status, $cleanRating, $imageUrl, $game, $note);
             if ($errors !== []) {
                 http_response_code(422);
                 $message = 'Controleer de gemarkeerde velden.';
@@ -79,6 +82,7 @@ if ($game !== null) {
                             'status' => $status,
                             'rating' => $cleanRating === '' ? $game['rating'] : $cleanRating,
                             'image_url' => $imageUrl === '' ? null : $imageUrl,
+                            'note' => trim($note) === '' ? null : $note,
                         ]);
                         if ($updatedRows === 0 && findGameById($conn, $id) === null) {
                             $game = null;

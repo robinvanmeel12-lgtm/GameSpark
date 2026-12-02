@@ -3,6 +3,7 @@
 require_once __DIR__ . '/helpers.php';
 
 const GAME_STATUSES = ['Wishlist', 'In bezit', 'Speelt nu', 'Uitgespeeld'];
+const GAME_NOTE_MAX_LENGTH = 2000;
 
 function validateGame(
     string $name,
@@ -12,7 +13,8 @@ function validateGame(
     string $status,
     string $rating,
     string $imageUrl,
-    ?array $existingGame = null
+    ?array $existingGame = null,
+    string $note = ''
 ): array {
     $errors = [];
 
@@ -53,6 +55,10 @@ function validateGame(
 
     if ($imageUrl !== '' && (mb_strlen($imageUrl) > 2048 || !isGameImageUrl($imageUrl))) {
         $errors['image_url'] = 'Vul een geldige afbeeldings-URL in die begint met http:// of https://.';
+    }
+
+    if (mb_strlen($note) > GAME_NOTE_MAX_LENGTH) {
+        $errors['note'] = 'Gebruik maximaal ' . GAME_NOTE_MAX_LENGTH . ' tekens voor de notitie.';
     }
 
     return $errors;

@@ -11,6 +11,7 @@ $releaseYear = '';
 $status = '';
 $rating = '';
 $imageUrl = '';
+$note = '';
 $message = '';
 $errors = [];
 
@@ -22,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $status = (string) filter_input(INPUT_POST, 'status');
     $rating = (string) filter_input(INPUT_POST, 'rating');
     $imageUrl = (string) filter_input(INPUT_POST, 'image_url');
+    $note = (string) filter_input(INPUT_POST, 'note');
     $token = filter_input(INPUT_POST, 'game_create_token');
     $sessionToken = $_SESSION['game_create_token'] ?? '';
 
@@ -35,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($sessionToken === '' || !is_string($token) || !hash_equals($sessionToken, $token)) {
         http_response_code(403);
         $message = 'Beveiligingscontrole mislukt. Probeer het opnieuw.';
-    } elseif (($errors = validateGame($cleanName, $cleanPlatform, $cleanGenre, $cleanReleaseYear, $status, $cleanRating, $cleanImageUrl)) !== []) {
+    } elseif (($errors = validateGame($cleanName, $cleanPlatform, $cleanGenre, $cleanReleaseYear, $status, $cleanRating, $cleanImageUrl, note: $note)) !== []) {
         http_response_code(422);
         $message = 'Controleer de gemarkeerde velden.';
     } else {
@@ -44,8 +46,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             require_once __DIR__ . '/config/conn.php';
 
             // 2. Query
-            $query = 'INSERT INTO gamedata (name, platform, genre, release_year, status, rating, image_url)
-                      VALUES (:name, :platform, :genre, :release_year, :status, :rating, :image_url)';
+            $query = 'INSERT INTO gamedata (name, platform, genre, release_year, status, rating, image_url, note)
+                      VALUES (:name, :platform, :genre, :release_year, :status, :rating, :image_url, :note)';
 
             // 3. Prepare
             $statement = $conn->prepare($query);
@@ -59,6 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'status' => $status,
                 'rating' => $cleanRating,
                 'image_url' => $cleanImageUrl === '' ? null : $cleanImageUrl,
+                'note' => trim($note) === '' ? null : $note,
             ]);
 
             $_SESSION['game_created'] = true;

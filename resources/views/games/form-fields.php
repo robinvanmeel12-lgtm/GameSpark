@@ -57,3 +57,12 @@ if (!isset($errors)) {
     <?php endif; ?>
 </div>
 
+<div class="game-field">
+    <label for="note">Notitie (optioneel)</label>
+    <textarea id="note" name="note" rows="4" maxlength="<?= GAME_NOTE_MAX_LENGTH ?>"<?= isset($errors['note']) ? ' aria-invalid="true" aria-describedby="note-error"' : '' ?>>
+<?= escapeHtml($note) ?></textarea>
+    <?php if (isset($errors['note'])): ?>
+        <p class="game-field-error" id="note-error"><?= escapeHtml($errors['note']) ?></p>
+    <?php endif; ?>
+</div>
+

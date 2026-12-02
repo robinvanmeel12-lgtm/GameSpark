@@ -24,7 +24,7 @@ function updateGame(PDO $conn, int $id, array $values): int
     $query = 'UPDATE gamedata
               SET name = :name, platform = :platform, genre = :genre,
                   release_year = :release_year, status = :status,
-                  rating = :rating, image_url = :image_url
+                  rating = :rating, image_url = :image_url, note = :note
               WHERE id = :id';
     $statement = $conn->prepare($query);
     $values['id'] = $id;

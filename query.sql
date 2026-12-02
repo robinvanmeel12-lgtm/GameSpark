@@ -13,17 +13,11 @@ CREATE TABLE
             'Uitgespeeld'
         ) NOT NULL,
         rating DECIMAL(3, 1) NULL,
-        image_url VARCHAR(2048) NULL
+        image_url VARCHAR(2048) NULL,
+        note VARCHAR(2000) NULL
     ) ENGINE = InnoDB;
 
 -- CONSTRAINTS added
 ALTER TABLE gamespark.gamedata ADD CONSTRAINT unique_game UNIQUE (name, release_year),
 ADD CONSTRAINT valid_release_year CHECK (release_year BETWEEN 1000 AND 9999),
 ADD CONSTRAINT valid_rating CHECK (rating BETWEEN 1 AND 10);
-
--- rating column added
-ALTER TABLE gamedata
-ADD COLUMN rating REAL NOT NULL DEFAULT 0 CHECK (
-    rating >= 0
-    AND rating <= 10
-);
