@@ -22,9 +22,6 @@ if ($id) {
     try {
         require_once __DIR__ . '/config/conn.php';
         $game = findGameById($conn, $id);
-        if ($game !== null) {
-            $platformOptions = getPlatformOptions($conn);
-        }
     } catch (RuntimeException $exception) {
         error_log('GameSpark could not load a game for editing: ' . $exception->getMessage());
         http_response_code(503);
@@ -41,8 +38,7 @@ $message = '';
 
 if ($game !== null && !$databaseUnavailable) {
     $name = $game['name'];
-    $selectedPlatforms = $game['platforms'];
-    $newPlatforms = '';
+    $platformInput = implode("\n", $game['platforms']);
     $genre = $game['genre'] ?? '';
     $releaseYear = (string) $game['release_year'];
     $status = $game['status'];
@@ -60,9 +56,8 @@ if ($game !== null && !$databaseUnavailable) {
             $message = 'Beveiligingscontrole mislukt. Probeer het opnieuw.';
         } else {
             $name = trim((string) filter_input(INPUT_POST, 'name'));
-            $selectedPlatforms = filter_input(INPUT_POST, 'platforms', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY) ?: [];
-            $newPlatforms = (string) filter_input(INPUT_POST, 'new_platforms');
-            $platforms = submittedGamePlatforms($selectedPlatforms, $newPlatforms);
+            $platformInput = (string) filter_input(INPUT_POST, 'platforms');
+            $platforms = submittedGamePlatforms($platformInput);
             $genre = trim((string) filter_input(INPUT_POST, 'genre'));
             $releaseYear = trim((string) filter_input(INPUT_POST, 'release_year'));
             $status = (string) filter_input(INPUT_POST, 'status');

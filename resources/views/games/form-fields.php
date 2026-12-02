@@ -12,22 +12,14 @@ if (!isset($errors)) {
     <?php endif; ?>
 </div>
 
-<fieldset class="game-field game-platforms" aria-describedby="platform-help<?= isset($errors['platform']) ? ' platform-error' : '' ?>">
-    <legend>Platformen</legend>
-    <?php foreach (array_unique(array_merge($platformOptions, array_filter($selectedPlatforms, 'is_string'))) as $option): ?>
-        <label class="game-platform-choice">
-            <input type="checkbox" name="platforms[]" value="<?= escapeHtml($option) ?>"<?= in_array($option, $selectedPlatforms, true) ? ' checked' : '' ?>>
-            <?= escapeHtml($option) ?>
-        </label>
-    <?php endforeach; ?>
-    <label for="new_platforms">Andere platformen</label>
-    <textarea id="new_platforms" name="new_platforms" rows="2" aria-describedby="platform-help<?= isset($errors['platform']) ? ' platform-error' : '' ?>"<?= isset($errors['platform']) ? ' aria-invalid="true"' : '' ?>>
-<?= escapeHtml($newPlatforms) ?></textarea>
-    <p id="platform-help">Kies minstens één platform of typ een nieuw platform per regel.</p>
+<div class="game-field">
+    <label for="platforms">Platformen (één per regel)</label>
+    <textarea id="platforms" name="platforms" rows="2" required<?= isset($errors['platform']) ? ' aria-invalid="true" aria-describedby="platform-error"' : '' ?>>
+<?= escapeHtml($platformInput) ?></textarea>
     <?php if (isset($errors['platform'])): ?>
         <p class="game-field-error" id="platform-error"><?= escapeHtml($errors['platform']) ?></p>
     <?php endif; ?>
-</fieldset>
+</div>
 
 <?php if (empty($wishlistForm)): ?>
     <div class="game-field">

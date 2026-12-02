@@ -11,11 +11,9 @@ function normalizeGameNote(string $note): string
     return str_replace(["\r\n", "\r"], "\n", $note);
 }
 
-function submittedGamePlatforms(array $selectedPlatforms, string $newPlatforms): array
+function submittedGamePlatforms(string $input): array
 {
-    $selections = array_filter($selectedPlatforms, 'is_string');
-    $lines = preg_split('/\R/u', $newPlatforms) ?: [$newPlatforms];
-    $platforms = array_map('trim', array_merge($selections, $lines));
+    $platforms = array_map('trim', preg_split('/\r\n|\r|\n/', $input));
 
     return array_values(array_unique(array_filter($platforms, static fn (string $platform): bool => $platform !== '')));
 }
@@ -31,7 +29,7 @@ function validateGameBasics(string $name, array $platforms, string $releaseYear)
     }
 
     if ($platforms === []) {
-        $errors['platform'] = 'Kies of vul minstens één platform in.';
+        $errors['platform'] = 'Vul minstens één platform in.';
     }
     foreach ($platforms as $platform) {
         if (mb_strlen($platform, 'UTF-8') > 100) {
