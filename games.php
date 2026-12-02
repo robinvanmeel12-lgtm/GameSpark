@@ -13,6 +13,22 @@ $status = trim((string) filter_input(INPUT_GET, 'status'));
 $minRating = trim((string) filter_input(INPUT_GET, 'rating_min'));
 $maxRating = trim((string) filter_input(INPUT_GET, 'rating_max'));
 
+if (($_GET['reset_sort'] ?? '') === '1') {
+    $filters = array_filter([
+        'q' => $search,
+        'genre' => $genre,
+        'platform' => $platform,
+        'status' => $status,
+        'rating_min' => $minRating,
+        'rating_max' => $maxRating,
+    ], static fn (string $value): bool => $value !== '');
+
+    $url = 'games.php' . ($filters === [] ? '' : '?' . http_build_query($filters));
+    header('Location: ' . $url, true, 303);
+    exit;
+}
+
+$defaultSort = 'latest';
 $sortOptions = [
     'latest' => ['Nieuwste toegevoegd', 'id DESC'],
     'name-asc' => ['Naam A–Z', 'name ASC, id DESC'],
@@ -22,10 +38,11 @@ $sortOptions = [
     'rating-asc' => ['Rating laag–hoog', 'rating IS NULL, rating ASC, id DESC'],
     'rating-desc' => ['Rating hoog–laag', 'rating IS NULL, rating DESC, id DESC'],
 ];
-$sort = $_GET['sort'] ?? 'latest';
+$sort = $_GET['sort'] ?? $defaultSort;
 if (!is_string($sort) || !isset($sortOptions[$sort])) {
-    $sort = 'latest';
+    $sort = $defaultSort;
 }
+$clearFiltersUrl = $sort === $defaultSort ? 'games.php' : 'games.php?sort=' . $sort;
 
 $ratingOptions = ['options' => ['min_range' => 1, 'max_range' => 10]];
 $min = filter_var(str_replace(',', '.', $minRating), FILTER_VALIDATE_FLOAT, $ratingOptions);
@@ -168,7 +185,10 @@ require __DIR__ . '/resources/views/components/header.php';
                 <div class="game-filter-actions">
                     <button class="button button-primary" type="submit">Filters toepassen</button>
                     <?php if ($hasFilters): ?>
-                        <a class="button button-secondary" href="games.php">Wis filters</a>
+                        <a class="button button-secondary" href="<?= escapeHtml($clearFiltersUrl) ?>">Wis filters</a>
+                    <?php endif; ?>
+                    <?php if ($sort !== $defaultSort): ?>
+                        <button class="button button-secondary" type="submit" name="reset_sort" value="1">Sortering herstellen</button>
                     <?php endif; ?>
                 </div>
             </div>
