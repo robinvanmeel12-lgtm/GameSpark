@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../../app/helpers.php';
 require_once __DIR__ . '/../../../app/admin-auth.php';
 $accountPage = isAdminLoggedIn() ? 'admin' : 'login';
 $accountLabel = $accountPage === 'admin' ? 'Admin' : 'Inloggen';
-$accountActive = $activePage === $accountPage || ($accountPage === 'admin' && in_array($activePage, ['admin-games', 'game-create', 'game-edit', 'game-delete'], true));
+$accountActive = $activePage === $accountPage || ($accountPage === 'admin' && in_array($activePage, ['admin-games', 'game-create', 'wishlist-create', 'game-edit', 'game-delete'], true));
 ?>
 <!DOCTYPE html>
 <html lang="nl">
@@ -40,6 +40,7 @@ $accountActive = $activePage === $accountPage || ($accountPage === 'admin' && in
                 <a href="games.php"<?= $activePage === 'games' ? ' aria-current="page"' : '' ?>>Games</a>
                 <?php if ($accountPage === 'admin'): ?>
                     <a href="game-create.php"<?= $activePage === 'game-create' ? ' aria-current="page"' : '' ?>><span class="add-icon" aria-hidden="true">+</span> Game toevoegen</a>
+                    <a href="game-create.php?wishlist=1"<?= $activePage === 'wishlist-create' ? ' aria-current="page"' : '' ?>>Wishlist</a>
                 <?php endif; ?>
                 <a href="<?= $accountPage ?>.php"<?= $activePage === $accountPage ? ' aria-current="page"' : '' ?>><?= $accountLabel ?></a>
                 <?php if ($accountPage === 'admin'): ?>

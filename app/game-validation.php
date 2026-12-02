@@ -11,18 +11,8 @@ function normalizeGameNote(string $note): string
     return str_replace(["\r\n", "\r"], "\n", $note);
 }
 
-function validateGame(
-    string $name,
-    string $platform,
-    string $genre,
-    string $releaseYear,
-    string $status,
-    string $rating,
-    string $imageUrl,
-    ?array $existingGame = null,
-    string $note = '',
-    string $recommendedBy = ''
-): array {
+function validateGameBasics(string $name, string $platform, string $releaseYear): array
+{
     $errors = [];
 
     if (trim($name) === '') {
@@ -37,17 +27,34 @@ function validateGame(
         $errors['platform'] = 'Gebruik maximaal 100 tekens voor het platform.';
     }
 
+    if ($releaseYear === '') {
+        $errors['release_year'] = 'Vul het releasejaar in.';
+    } elseif (!preg_match('/\A[1-9][0-9]{3}\z/', $releaseYear)) {
+        $errors['release_year'] = 'Vul een releasejaar van vier cijfers in (1000–9999).';
+    }
+
+    return $errors;
+}
+
+function validateGame(
+    string $name,
+    string $platform,
+    string $genre,
+    string $releaseYear,
+    string $status,
+    string $rating,
+    string $imageUrl,
+    ?array $existingGame = null,
+    string $note = '',
+    string $recommendedBy = ''
+): array {
+    $errors = validateGameBasics($name, $platform, $releaseYear);
+
     // Older games can have no genre or rating.
     if ($genre === '' && ($existingGame === null || (string) $existingGame['genre'] !== '')) {
         $errors['genre'] = 'Vul een genre in.';
     } elseif (mb_strlen($genre) > 100) {
         $errors['genre'] = 'Gebruik maximaal 100 tekens voor het genre.';
-    }
-
-    if ($releaseYear === '') {
-        $errors['release_year'] = 'Vul het releasejaar in.';
-    } elseif (!preg_match('/\A[1-9][0-9]{3}\z/', $releaseYear)) {
-        $errors['release_year'] = 'Vul een releasejaar van vier cijfers in (1000–9999).';
     }
 
     if (!in_array($status, GAME_STATUSES, true)) {

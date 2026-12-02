@@ -20,13 +20,15 @@ if (!isset($errors)) {
     <?php endif; ?>
 </div>
 
-<div class="game-field">
-    <label for="genre">Genre</label>
-    <input type="text" id="genre" name="genre" maxlength="100" value="<?= escapeHtml($genre) ?>" required<?= isset($errors['genre']) ? ' aria-invalid="true" aria-describedby="genre-error"' : '' ?>>
-    <?php if (isset($errors['genre'])): ?>
-        <p class="game-field-error" id="genre-error"><?= escapeHtml($errors['genre']) ?></p>
-    <?php endif; ?>
-</div>
+<?php if (empty($wishlistForm)): ?>
+    <div class="game-field">
+        <label for="genre">Genre</label>
+        <input type="text" id="genre" name="genre" maxlength="100" value="<?= escapeHtml($genre) ?>" required<?= isset($errors['genre']) ? ' aria-invalid="true" aria-describedby="genre-error"' : '' ?>>
+        <?php if (isset($errors['genre'])): ?>
+            <p class="game-field-error" id="genre-error"><?= escapeHtml($errors['genre']) ?></p>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
 
 <div class="game-field">
     <label for="release_year">Releasejaar</label>
@@ -35,6 +37,12 @@ if (!isset($errors)) {
         <p class="game-field-error" id="release_year-error"><?= escapeHtml($errors['release_year']) ?></p>
     <?php endif; ?>
 </div>
+
+<?php
+if (!empty($wishlistForm)) {
+    return;
+}
+?>
 
 <div class="game-field">
     <label for="status">Status</label>

@@ -4,11 +4,12 @@ require_once __DIR__ . '/app/admin-auth.php';
 requireAdmin();
 require_once __DIR__ . '/app/game-validation.php';
 
+$wishlistForm = ($_GET['wishlist'] ?? '') === '1';
 $name = '';
 $platform = '';
 $genre = '';
 $releaseYear = '';
-$status = '';
+$status = $wishlistForm ? 'Wishlist' : '';
 $rating = '';
 $imageUrl = '';
 $note = '';
@@ -19,13 +20,15 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = (string) filter_input(INPUT_POST, 'name');
     $platform = (string) filter_input(INPUT_POST, 'platform');
-    $genre = (string) filter_input(INPUT_POST, 'genre');
     $releaseYear = (string) filter_input(INPUT_POST, 'release_year');
-    $status = (string) filter_input(INPUT_POST, 'status');
-    $rating = (string) filter_input(INPUT_POST, 'rating');
-    $imageUrl = (string) filter_input(INPUT_POST, 'image_url');
-    $note = normalizeGameNote((string) filter_input(INPUT_POST, 'note'));
-    $recommendedBy = trim((string) filter_input(INPUT_POST, 'recommended_by'));
+    if (!$wishlistForm) {
+        $genre = (string) filter_input(INPUT_POST, 'genre');
+        $status = (string) filter_input(INPUT_POST, 'status');
+        $rating = (string) filter_input(INPUT_POST, 'rating');
+        $imageUrl = (string) filter_input(INPUT_POST, 'image_url');
+        $note = normalizeGameNote((string) filter_input(INPUT_POST, 'note'));
+        $recommendedBy = trim((string) filter_input(INPUT_POST, 'recommended_by'));
+    }
     $token = filter_input(INPUT_POST, 'game_create_token');
     $sessionToken = $_SESSION['game_create_token'] ?? '';
 
@@ -36,10 +39,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $cleanRating = str_replace(',', '.', trim($rating));
     $cleanImageUrl = trim($imageUrl);
 
+    $errors = $wishlistForm
+        ? validateGameBasics($cleanName, $cleanPlatform, $cleanReleaseYear)
+        : validateGame($cleanName, $cleanPlatform, $cleanGenre, $cleanReleaseYear, $status, $cleanRating, $cleanImageUrl, note: $note, recommendedBy: $recommendedBy);
+
     if ($sessionToken === '' || !is_string($token) || !hash_equals($sessionToken, $token)) {
         http_response_code(403);
         $message = 'Beveiligingscontrole mislukt. Probeer het opnieuw.';
-    } elseif (($errors = validateGame($cleanName, $cleanPlatform, $cleanGenre, $cleanReleaseYear, $status, $cleanRating, $cleanImageUrl, note: $note, recommendedBy: $recommendedBy)) !== []) {
+    } elseif ($errors !== []) {
         http_response_code(422);
         $message = 'Controleer de gemarkeerde velden.';
     } else {
@@ -58,10 +65,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $statement->execute([
                 'name' => $cleanName,
                 'platform' => $cleanPlatform,
-                'genre' => $cleanGenre,
+                'genre' => $wishlistForm ? null : $cleanGenre,
                 'release_year' => (int) $cleanReleaseYear,
                 'status' => $status,
-                'rating' => $cleanRating,
+                'rating' => $wishlistForm ? null : $cleanRating,
                 'image_url' => $cleanImageUrl === '' ? null : $cleanImageUrl,
                 'note' => trim($note) === '' ? null : $note,
                 'recommended_by' => $recommendedBy === '' ? null : $recommendedBy,
@@ -84,15 +91,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $_SESSION['game_create_token'] ??= bin2hex(random_bytes(32));
 
-$pageTitle = 'Game toevoegen | GameSpark';
-$activePage = 'game-create';
+$heading = $wishlistForm ? 'Toevoegen aan Wishlist' : 'Game toevoegen';
+$pageTitle = $heading . ' | GameSpark';
+$activePage = $wishlistForm ? 'wishlist-create' : 'game-create';
+$formAction = $wishlistForm ? 'game-create.php?wishlist=1' : 'game-create.php';
 require __DIR__ . '/resources/views/components/header.php';
 ?>
 <main class="page-shell admin-layout" id="inhoud">
     <?php require __DIR__ . '/resources/views/components/admin-sidebar.php'; ?>
     <section class="admin-content" aria-labelledby="game-create-title">
-        <h1 id="game-create-title">Game toevoegen</h1>
-        <form class="game-form" action="game-create.php" method="post" novalidate>
+        <h1 id="game-create-title"><?= escapeHtml($heading) ?></h1>
+        <form class="game-form" action="<?= escapeHtml($formAction) ?>" method="post" novalidate>
             <input type="hidden" name="game_create_token" value="<?= escapeHtml($_SESSION['game_create_token']) ?>">
 
             <?php if ($message !== ''): ?>
@@ -100,7 +109,9 @@ require __DIR__ . '/resources/views/components/header.php';
             <?php endif; ?>
 
             <?php require __DIR__ . '/resources/views/games/form-fields.php'; ?>
-            <?php require __DIR__ . '/resources/views/games/image-url-field.php'; ?>
+            <?php if (!$wishlistForm): ?>
+                <?php require __DIR__ . '/resources/views/games/image-url-field.php'; ?>
+            <?php endif; ?>
 
             <div class="game-form-actions">
                 <a class="button button-secondary" href="admin.php">Annuleren</a>
