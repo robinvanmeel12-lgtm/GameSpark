@@ -13,6 +13,20 @@ $status = trim((string) filter_input(INPUT_GET, 'status'));
 $minRating = trim((string) filter_input(INPUT_GET, 'rating_min'));
 $maxRating = trim((string) filter_input(INPUT_GET, 'rating_max'));
 
+$sortOptions = [
+    'latest' => ['Nieuwste toegevoegd', 'id DESC'],
+    'name-asc' => ['Naam A–Z', 'name ASC, id DESC'],
+    'name-desc' => ['Naam Z–A', 'name DESC, id DESC'],
+    'year-asc' => ['Releasejaar oud–nieuw', 'release_year ASC, id DESC'],
+    'year-desc' => ['Releasejaar nieuw–oud', 'release_year DESC, id DESC'],
+    'rating-asc' => ['Rating laag–hoog', 'rating IS NULL, rating ASC, id DESC'],
+    'rating-desc' => ['Rating hoog–laag', 'rating IS NULL, rating DESC, id DESC'],
+];
+$sort = $_GET['sort'] ?? 'latest';
+if (!is_string($sort) || !isset($sortOptions[$sort])) {
+    $sort = 'latest';
+}
+
 $ratingOptions = ['options' => ['min_range' => 1, 'max_range' => 10]];
 $min = filter_var(str_replace(',', '.', $minRating), FILTER_VALIDATE_FLOAT, $ratingOptions);
 $max = filter_var(str_replace(',', '.', $maxRating), FILTER_VALIDATE_FLOAT, $ratingOptions);
@@ -56,7 +70,7 @@ if ($max !== false) {
 if ($conditions !== []) {
     $query .= ' WHERE ' . implode(' AND ', $conditions);
 }
-$query .= ' ORDER BY id DESC';
+$query .= ' ORDER BY ' . $sortOptions[$sort][1];
 $hasFilters = $conditions !== [] || $ratingError !== '';
 
 require_once __DIR__ . '/app/load-games.php';
@@ -101,7 +115,15 @@ require __DIR__ . '/resources/views/components/header.php';
                     <input type="search" name="q" aria-label="Zoek op naam of releasejaar" placeholder="Zoek op naam of releasejaar..." value="<?= escapeHtml($search) ?>">
                 </div>
                 <label class="sort-field">
-                    Sorteer op
+                    <span id="game-sort-label">Sorteer op</span>
+                    <select name="sort" aria-labelledby="game-sort-label" data-auto-submit>
+                        <?php foreach ($sortOptions as $value => [$label]): ?>
+                            <option value="<?= escapeHtml($value) ?>"<?= $value === $sort ? ' selected' : '' ?>><?= escapeHtml($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label class="sort-field">
+                    Genre
                     <select name="genre" data-auto-submit>
                         <option value="">Alle genres</option>
                         <?php foreach ($genres as $option): ?>
