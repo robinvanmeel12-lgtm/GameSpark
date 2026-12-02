@@ -20,6 +20,7 @@ if ($id) {
 
 $pageTitle = ($game['name'] ?? 'Game') . ' | GameSpark';
 $note = $game['note'] ?? '';
+$recommendedBy = trim($game['recommended_by'] ?? '');
 if ($game === null && !$databaseUnavailable) {
     http_response_code(404);
 }
@@ -44,6 +45,9 @@ require __DIR__ . '/resources/views/components/header.php';
                         <dt>Release</dt><dd><?= (int) $game['release_year'] ?></dd>
                         <dt>Platform</dt><dd><?= escapeHtml($game['platform']) ?></dd>
                         <dt>Status</dt><dd><?= escapeHtml($game['status']) ?></dd>
+                        <?php if ($recommendedBy !== ''): ?>
+                            <dt>Aangeraden door</dt><dd><?= escapeHtml($recommendedBy) ?></dd>
+                        <?php endif; ?>
                     </dl>
                 </div>
             </div>
