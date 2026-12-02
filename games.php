@@ -8,6 +8,7 @@ $search = $_GET['q'] ?? '';
 $search = is_string($search) ? trim($search) : '';
 $genre = $_GET['genre'] ?? '';
 $genre = is_string($genre) ? trim($genre) : '';
+$platform = trim((string) filter_input(INPUT_GET, 'platform'));
 $status = trim((string) filter_input(INPUT_GET, 'status'));
 $minRating = trim((string) filter_input(INPUT_GET, 'rating_min'));
 $maxRating = trim((string) filter_input(INPUT_GET, 'rating_max'));
@@ -25,13 +26,20 @@ if (($minRating !== '' && $min === false) || ($maxRating !== '' && $max === fals
 $query = 'SELECT * FROM gamedata';
 $conditions = [];
 $parameters = [];
-if ($search !== '') {
-    $conditions[] = '(LOCATE(:name, name) > 0 OR CAST(release_year AS CHAR) = :year)';
-    $parameters = ['name' => $search, 'year' => $search];
+if (preg_match('/\A[1-9][0-9]{3}\z/', $search)) {
+    $conditions[] = 'release_year = :release_year';
+    $parameters['release_year'] = (int) $search;
+} elseif ($search !== '') {
+    $conditions[] = 'LOCATE(:name, name) > 0';
+    $parameters['name'] = $search;
 }
 if ($genre !== '') {
     $conditions[] = 'TRIM(genre) = :genre';
     $parameters['genre'] = $genre;
+}
+if ($platform !== '') {
+    $conditions[] = 'TRIM(platform) = :platform';
+    $parameters['platform'] = $platform;
 }
 if ($status !== '') {
     $conditions[] = 'status = :status';
@@ -54,12 +62,15 @@ $hasFilters = $conditions !== [] || $ratingError !== '';
 require_once __DIR__ . '/app/load-games.php';
 
 $genres = [];
+$platforms = [];
 if (!$databaseUnavailable) {
     try {
         $genres = $conn->query("SELECT DISTINCT TRIM(genre) AS genre FROM gamedata WHERE TRIM(genre) <> '' ORDER BY genre")
             ->fetchAll(PDO::FETCH_COLUMN);
+        $platforms = $conn->query("SELECT DISTINCT TRIM(platform) AS platform FROM gamedata WHERE TRIM(platform) <> '' ORDER BY platform")
+            ->fetchAll(PDO::FETCH_COLUMN);
     } catch (RuntimeException $exception) {
-        error_log('GameSpark could not load game genres: ' . $exception->getMessage());
+        error_log('GameSpark could not load the game filter options: ' . $exception->getMessage());
         http_response_code(503);
         $databaseUnavailable = true;
     }
@@ -87,7 +98,7 @@ require __DIR__ . '/resources/views/components/header.php';
             <div class="game-filter-row">
                 <div class="search-field">
                     <button class="search-button" type="submit" aria-label="Zoeken"></button>
-                    <input type="search" name="q" aria-label="Zoek op naam of releasejaar" placeholder="Zoek een game..." value="<?= escapeHtml($search) ?>">
+                    <input type="search" name="q" aria-label="Zoek op naam of releasejaar" placeholder="Zoek op naam of releasejaar..." value="<?= escapeHtml($search) ?>">
                 </div>
                 <label class="sort-field">
                     Sorteer op
@@ -95,6 +106,15 @@ require __DIR__ . '/resources/views/components/header.php';
                         <option value="">Alle genres</option>
                         <?php foreach ($genres as $option): ?>
                             <option value="<?= escapeHtml($option) ?>"<?= $option === $genre ? ' selected' : '' ?>><?= escapeHtml($option) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label class="sort-field">
+                    Platform
+                    <select name="platform" aria-label="Platform" data-auto-submit>
+                        <option value="">Alle platformen</option>
+                        <?php foreach ($platforms as $option): ?>
+                            <option value="<?= escapeHtml($option) ?>"<?= $option === $platform ? ' selected' : '' ?>><?= escapeHtml($option) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
