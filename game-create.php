@@ -9,7 +9,7 @@ $name = '';
 $platform = '';
 $genre = '';
 $releaseYear = '';
-$status = $wishlistForm ? 'Wishlist' : '';
+$status = '';
 $rating = '';
 $imageUrl = '';
 $note = '';
@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'platform' => $cleanPlatform,
                 'genre' => $wishlistForm ? null : $cleanGenre,
                 'release_year' => (int) $cleanReleaseYear,
-                'status' => $status,
+                'status' => $wishlistForm ? 'Wishlist' : $status,
                 'rating' => $wishlistForm ? null : $cleanRating,
                 'image_url' => $cleanImageUrl === '' ? null : $cleanImageUrl,
                 'note' => trim($note) === '' ? null : $note,
@@ -79,7 +79,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         } catch (RuntimeException $exception) {
             if ($exception instanceof PDOException && ($exception->errorInfo[1] ?? null) === 1062) {
-                $message = 'Er bestaat al een game met deze naam en dit releasejaar.';
+                http_response_code(409);
+                $errors['name'] = 'Er bestaat al een game met deze naam en dit releasejaar.';
+                $message = 'Controleer de gamenaam en het releasejaar.';
             } else {
                 error_log('GameSpark could not add a game: ' . $exception->getMessage());
                 http_response_code(503);
