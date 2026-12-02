@@ -7,7 +7,46 @@ function findGameById(PDO $conn, int $id): ?array
     $statement->execute(['id' => $id]);
 
     $game = $statement->fetch(PDO::FETCH_ASSOC);
-    return $game === false ? null : $game;
+    return $game === false ? null : withGamePlatforms($conn, [$game])[0];
+}
+
+function withGamePlatforms(PDO $conn, array $games): array
+{
+    if ($games === []) {
+        return [];
+    }
+
+    $ids = array_column($games, 'id');
+    $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+    $statement = $conn->prepare("SELECT game_id, platform FROM game_platforms WHERE game_id IN ($placeholders) ORDER BY platform");
+    $statement->execute($ids);
+
+    $platformsByGame = [];
+    foreach ($statement->fetchAll() as $row) {
+        $platformsByGame[$row['game_id']][] = $row['platform'];
+    }
+    foreach ($games as $index => $game) {
+        $games[$index]['platforms'] = $platformsByGame[$game['id']] ?? [];
+    }
+
+    return $games;
+}
+
+function getPlatformOptions(PDO $conn): array
+{
+    return $conn->query('SELECT DISTINCT platform FROM game_platforms ORDER BY platform')->fetchAll(PDO::FETCH_COLUMN);
+}
+
+function replaceGamePlatforms(PDO $conn, int $id, array $platforms): void
+{
+    $delete = $conn->prepare('DELETE FROM game_platforms WHERE game_id = ?');
+    $delete->execute([$id]);
+
+    $insert = $conn->prepare('INSERT INTO game_platforms (game_id, platform) VALUES (?, ?)
+                              ON DUPLICATE KEY UPDATE platform = game_platforms.platform');
+    foreach ($platforms as $platform) {
+        $insert->execute([$id, $platform]);
+    }
 }
 
 function hasDuplicateGame(PDO $conn, string $name, int $releaseYear, int $currentId): bool
@@ -19,7 +58,7 @@ function hasDuplicateGame(PDO $conn, string $name, int $releaseYear, int $curren
     return $statement->fetchColumn() !== false;
 }
 
-function updateGame(PDO $conn, int $id, array $values): int
+function updateGame(PDO $conn, int $id, array $values, array $platforms): bool
 {
     $query = 'UPDATE gamedata
               SET name = :name, platform = :platform, genre = :genre,
@@ -28,9 +67,23 @@ function updateGame(PDO $conn, int $id, array $values): int
               WHERE id = :id';
     $statement = $conn->prepare($query);
     $values['id'] = $id;
-    $statement->execute($values);
+    $conn->beginTransaction();
+    try {
+        $statement->execute($values);
+        if ($statement->rowCount() === 0 && findGameById($conn, $id) === null) {
+            $conn->rollBack();
+            return false;
+        }
 
-    return $statement->rowCount();
+        replaceGamePlatforms($conn, $id, $platforms);
+        $conn->commit();
+        return true;
+    } catch (Throwable $exception) {
+        if ($conn->inTransaction()) {
+            $conn->rollBack();
+        }
+        throw $exception;
+    }
 }
 
 function deleteGameById(PDO $conn, int $id): bool

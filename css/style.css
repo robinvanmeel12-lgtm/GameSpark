@@ -173,6 +173,11 @@ button, input, select, textarea { color: inherit; font: inherit; }
 }
 
 .game-field textarea { resize: vertical; }
+.game-platforms { min-width: 0; margin: 0; padding: 0; border: 0; }
+.game-platforms legend { padding: 0; font-size: 14px; font-weight: 650; }
+.game-platform-choice { display: flex; align-items: center; gap: 8px; min-height: 44px; overflow-wrap: anywhere; }
+.game-platform-choice input { flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--plum); }
+.game-platforms #platform-help { color: var(--muted); font-size: 14px; }
 .game-note-count { font-size: 0.875rem; }
 .game-note-count:not(.game-field-error) { color: var(--muted); }
 

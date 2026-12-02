@@ -22,3 +22,11 @@ CREATE TABLE
 ALTER TABLE gamespark.gamedata ADD CONSTRAINT unique_game UNIQUE (name, release_year),
 ADD CONSTRAINT valid_release_year CHECK (release_year BETWEEN 1000 AND 9999),
 ADD CONSTRAINT valid_rating CHECK (rating BETWEEN 1 AND 10);
+
+CREATE TABLE gamespark.game_platforms (
+    game_id INT NOT NULL,
+    platform VARCHAR(100) NOT NULL,
+    PRIMARY KEY (game_id, platform),
+    INDEX game_platforms_platform (platform),
+    CONSTRAINT game_platforms_game FOREIGN KEY (game_id) REFERENCES gamedata (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

@@ -3,10 +3,12 @@
 require_once __DIR__ . '/app/admin-auth.php';
 requireAdmin();
 require_once __DIR__ . '/app/game-validation.php';
+require_once __DIR__ . '/app/game-data.php';
 
 $wishlistForm = ($_GET['wishlist'] ?? '') === '1';
 $name = '';
-$platform = '';
+$selectedPlatforms = [];
+$newPlatforms = '';
 $genre = '';
 $releaseYear = '';
 $status = '';
@@ -19,7 +21,8 @@ $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = (string) filter_input(INPUT_POST, 'name');
-    $platform = (string) filter_input(INPUT_POST, 'platform');
+    $selectedPlatforms = filter_input(INPUT_POST, 'platforms', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY) ?: [];
+    $newPlatforms = (string) filter_input(INPUT_POST, 'new_platforms');
     $releaseYear = (string) filter_input(INPUT_POST, 'release_year');
     if (!$wishlistForm) {
         $genre = (string) filter_input(INPUT_POST, 'genre');
@@ -33,15 +36,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $sessionToken = $_SESSION['game_create_token'] ?? '';
 
     $cleanName = trim($name);
-    $cleanPlatform = trim($platform);
+    $platforms = submittedGamePlatforms($selectedPlatforms, $newPlatforms);
     $cleanGenre = trim($genre);
     $cleanReleaseYear = trim($releaseYear);
     $cleanRating = str_replace(',', '.', trim($rating));
     $cleanImageUrl = trim($imageUrl);
 
     $errors = $wishlistForm
-        ? validateGameBasics($cleanName, $cleanPlatform, $cleanReleaseYear)
-        : validateGame($cleanName, $cleanPlatform, $cleanGenre, $cleanReleaseYear, $status, $cleanRating, $cleanImageUrl, note: $note, recommendedBy: $recommendedBy);
+        ? validateGameBasics($cleanName, $platforms, $cleanReleaseYear)
+        : validateGame($cleanName, $platforms, $cleanGenre, $cleanReleaseYear, $status, $cleanRating, $cleanImageUrl, note: $note, recommendedBy: $recommendedBy);
 
     if ($sessionToken === '' || !is_string($token) || !hash_equals($sessionToken, $token)) {
         http_response_code(403);
@@ -53,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             // 1. Verbinding
             require_once __DIR__ . '/config/conn.php';
+            $conn->beginTransaction();
 
             // 2. Query
             $query = 'INSERT INTO gamedata (name, platform, genre, release_year, status, rating, image_url, note, recommended_by)
@@ -64,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // 4. Execute
             $statement->execute([
                 'name' => $cleanName,
-                'platform' => $cleanPlatform,
+                'platform' => $platforms[0],
                 'genre' => $wishlistForm ? null : $cleanGenre,
                 'release_year' => (int) $cleanReleaseYear,
                 'status' => $wishlistForm ? 'Wishlist' : $status,
@@ -73,11 +77,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'note' => trim($note) === '' ? null : $note,
                 'recommended_by' => $recommendedBy === '' ? null : $recommendedBy,
             ]);
+            replaceGamePlatforms($conn, (int) $conn->lastInsertId(), $platforms);
+            $conn->commit();
 
             $_SESSION['game_created'] = true;
             header('Location: games.php', true, 303);
             exit;
         } catch (RuntimeException $exception) {
+            if (isset($conn) && $conn->inTransaction()) {
+                $conn->rollBack();
+            }
             if ($exception instanceof PDOException && ($exception->errorInfo[1] ?? null) === 1062) {
                 http_response_code(409);
                 $errors['name'] = 'Er bestaat al een game met deze naam en dit releasejaar.';
@@ -89,6 +98,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+}
+
+$databaseUnavailable = false;
+try {
+    require_once __DIR__ . '/config/conn.php';
+    $platformOptions = getPlatformOptions($conn);
+} catch (RuntimeException $exception) {
+    error_log('GameSpark could not load platforms: ' . $exception->getMessage());
+    http_response_code(503);
+    $databaseUnavailable = true;
 }
 
 $_SESSION['game_create_token'] ??= bin2hex(random_bytes(32));
@@ -103,6 +122,9 @@ require __DIR__ . '/resources/views/components/header.php';
     <?php require __DIR__ . '/resources/views/components/admin-sidebar.php'; ?>
     <section class="admin-content" aria-labelledby="game-create-title">
         <h1 id="game-create-title"><?= escapeHtml($heading) ?></h1>
+        <?php if ($databaseUnavailable): ?>
+            <?php require __DIR__ . '/resources/views/components/database-error.php'; ?>
+        <?php else: ?>
         <form class="game-form" action="<?= escapeHtml($formAction) ?>" method="post" novalidate>
             <input type="hidden" name="game_create_token" value="<?= escapeHtml($_SESSION['game_create_token']) ?>">
 
@@ -120,6 +142,7 @@ require __DIR__ . '/resources/views/components/header.php';
                 <button class="button button-primary" type="submit">Opslaan</button>
             </div>
         </form>
+        <?php endif; ?>
     </section>
 </main>
 </body>

@@ -11,7 +11,16 @@ function normalizeGameNote(string $note): string
     return str_replace(["\r\n", "\r"], "\n", $note);
 }
 
-function validateGameBasics(string $name, string $platform, string $releaseYear): array
+function submittedGamePlatforms(array $selectedPlatforms, string $newPlatforms): array
+{
+    $selections = array_filter($selectedPlatforms, 'is_string');
+    $lines = preg_split('/\R/u', $newPlatforms) ?: [$newPlatforms];
+    $platforms = array_map('trim', array_merge($selections, $lines));
+
+    return array_values(array_unique(array_filter($platforms, static fn (string $platform): bool => $platform !== '')));
+}
+
+function validateGameBasics(string $name, array $platforms, string $releaseYear): array
 {
     $errors = [];
 
@@ -21,10 +30,14 @@ function validateGameBasics(string $name, string $platform, string $releaseYear)
         $errors['name'] = 'Gebruik maximaal 255 tekens voor de gamenaam.';
     }
 
-    if (trim($platform) === '') {
-        $errors['platform'] = 'Vul een platform in.';
-    } elseif (mb_strlen($platform) > 100) {
-        $errors['platform'] = 'Gebruik maximaal 100 tekens voor het platform.';
+    if ($platforms === []) {
+        $errors['platform'] = 'Kies of vul minstens één platform in.';
+    }
+    foreach ($platforms as $platform) {
+        if (mb_strlen($platform, 'UTF-8') > 100) {
+            $errors['platform'] = 'Gebruik maximaal 100 tekens per platform.';
+            break;
+        }
     }
 
     if ($releaseYear === '') {
@@ -38,7 +51,7 @@ function validateGameBasics(string $name, string $platform, string $releaseYear)
 
 function validateGame(
     string $name,
-    string $platform,
+    array $platforms,
     string $genre,
     string $releaseYear,
     string $status,
@@ -48,7 +61,7 @@ function validateGame(
     string $note = '',
     string $recommendedBy = ''
 ): array {
-    $errors = validateGameBasics($name, $platform, $releaseYear);
+    $errors = validateGameBasics($name, $platforms, $releaseYear);
 
     // Older games can have no genre or rating.
     if ($genre === '' && ($existingGame === null || (string) $existingGame['genre'] !== '')) {

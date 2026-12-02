@@ -12,6 +12,7 @@ Create `config/config.php` with your local MySQL settings in `$dbHost`, `$dbName
 
 Use `query.sql` to create the games table. For an existing games table without a `note` column, run `database/add-game-note.sql` once in the configured database.
 If the existing table has no `recommended_by` column, run `database/add-game-recommended-by.sql` once in the same database.
+For an existing games table, run `database/add-game-platforms.sql` in the same database to copy the saved platforms into the new table.
 
 ## Project structure
 

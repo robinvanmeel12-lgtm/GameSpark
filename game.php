@@ -43,7 +43,7 @@ require __DIR__ . '/resources/views/components/header.php';
                     <dl class="game-facts">
                         <dt>Genre</dt><dd><?= escapeHtml($game['genre'] ?? '—') ?></dd>
                         <dt>Release</dt><dd><?= (int) $game['release_year'] ?></dd>
-                        <dt>Platform</dt><dd><?= escapeHtml($game['platform']) ?></dd>
+                        <dt>Platformen</dt><dd><?= escapeHtml(implode(', ', $game['platforms'])) ?></dd>
                         <dt>Status</dt><dd><?= escapeHtml($game['status']) ?></dd>
                         <?php if ($recommendedBy !== ''): ?>
                             <dt>Aangeraden door</dt><dd><?= escapeHtml($recommendedBy) ?></dd>

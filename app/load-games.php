@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/game-data.php';
 
 $games = [];
 $databaseUnavailable = false;
@@ -17,7 +18,7 @@ try {
     $statement->execute($parameters ?? []);
 
     // 5. FetchAll
-    $games = $statement->fetchAll();
+    $games = withGamePlatforms($conn, $statement->fetchAll());
 } catch (RuntimeException $exception) {
     error_log('GameSpark could not load games: ' . $exception->getMessage());
     http_response_code(503);

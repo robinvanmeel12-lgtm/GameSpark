@@ -22,6 +22,9 @@ if ($id) {
     try {
         require_once __DIR__ . '/config/conn.php';
         $game = findGameById($conn, $id);
+        if ($game !== null) {
+            $platformOptions = getPlatformOptions($conn);
+        }
     } catch (RuntimeException $exception) {
         error_log('GameSpark could not load a game for editing: ' . $exception->getMessage());
         http_response_code(503);
@@ -36,9 +39,10 @@ if ($game === null && !$databaseUnavailable) {
 $errors = [];
 $message = '';
 
-if ($game !== null) {
+if ($game !== null && !$databaseUnavailable) {
     $name = $game['name'];
-    $platform = $game['platform'];
+    $selectedPlatforms = $game['platforms'];
+    $newPlatforms = '';
     $genre = $game['genre'] ?? '';
     $releaseYear = (string) $game['release_year'];
     $status = $game['status'];
@@ -56,7 +60,9 @@ if ($game !== null) {
             $message = 'Beveiligingscontrole mislukt. Probeer het opnieuw.';
         } else {
             $name = trim((string) filter_input(INPUT_POST, 'name'));
-            $platform = trim((string) filter_input(INPUT_POST, 'platform'));
+            $selectedPlatforms = filter_input(INPUT_POST, 'platforms', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY) ?: [];
+            $newPlatforms = (string) filter_input(INPUT_POST, 'new_platforms');
+            $platforms = submittedGamePlatforms($selectedPlatforms, $newPlatforms);
             $genre = trim((string) filter_input(INPUT_POST, 'genre'));
             $releaseYear = trim((string) filter_input(INPUT_POST, 'release_year'));
             $status = (string) filter_input(INPUT_POST, 'status');
@@ -68,7 +74,7 @@ if ($game !== null) {
             $recommendedBy = is_string($submittedRecommendedBy) ? trim($submittedRecommendedBy) : $recommendedBy;
             $cleanRating = str_replace(',', '.', $rating);
 
-            $errors = validateGame($name, $platform, $genre, $releaseYear, $status, $cleanRating, $imageUrl, $game, $note, $recommendedBy);
+            $errors = validateGame($name, $platforms, $genre, $releaseYear, $status, $cleanRating, $imageUrl, $game, $note, $recommendedBy);
             if ($errors !== []) {
                 http_response_code(422);
                 $message = 'Controleer de gemarkeerde velden.';
@@ -77,9 +83,9 @@ if ($game !== null) {
                 try {
                     $duplicate = hasDuplicateGame($conn, $name, (int) $releaseYear, $id);
                     if (!$duplicate) {
-                        $updatedRows = updateGame($conn, $id, [
+                        $updated = updateGame($conn, $id, [
                             'name' => $name,
-                            'platform' => $platform,
+                            'platform' => $platforms[0],
                             'genre' => $genre === '' ? $game['genre'] : $genre,
                             'release_year' => (int) $releaseYear,
                             'status' => $status,
@@ -87,8 +93,8 @@ if ($game !== null) {
                             'image_url' => $imageUrl === '' ? null : $imageUrl,
                             'note' => trim($note) === '' ? null : $note,
                             'recommended_by' => $recommendedBy === '' ? null : $recommendedBy,
-                        ]);
-                        if ($updatedRows === 0 && findGameById($conn, $id) === null) {
+                        ], $platforms);
+                        if (!$updated) {
                             $game = null;
                             http_response_code(404);
                         } else {
