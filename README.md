@@ -10,7 +10,7 @@ Place the project folder in a directory served by Laravel Herd. Start Herd and o
 
 Create `config/config.php` with your local MySQL settings in `$dbHost`, `$dbName`, `$dbUser`, and `$dbPass`. Set `$dbPort` if MySQL uses a port other than 3306. Start MySQL and make sure the `gamespark` database exists before opening the site.
 
-Select your database and run [database/query.sql](database/query.sql). If an older games table is missing `note` or `recommended_by`, run the matching `ALTER TABLE` line at the end of the file.
+Select your database and run [database/query.sql](database/query.sql). It sets up a new database or upgrades an existing one while keeping saved games and platforms.
 
 ## Project structure
 

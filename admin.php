@@ -38,7 +38,12 @@ require __DIR__ . '/resources/views/components/header.php';
                         <li>
                             <a class="admin-game-row" href="game.php?id=<?= (int) $game['id'] ?>">
                                 <?php require __DIR__ . '/resources/views/games/cover.php'; ?>
-                                <span><strong><?= escapeHtml($game['name']) ?></strong> <span class="admin-game-year"><?= (int) $game['release_year'] ?></span></span>
+                                <span>
+                                    <strong><?= escapeHtml($game['name']) ?></strong> <span class="admin-game-year"><?= (int) $game['release_year'] ?></span>
+                                    <?php if ($game['platforms'] !== []): ?>
+                                        <span class="game-meta admin-game-platforms"><?= escapeHtml(implode(', ', $game['platforms'])) ?></span>
+                                    <?php endif; ?>
+                                </span>
                                 <?php require __DIR__ . '/resources/views/games/rating.php'; ?>
                             </a>
                             <div class="admin-game-actions">

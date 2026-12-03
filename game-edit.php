@@ -36,7 +36,7 @@ if ($game === null && !$databaseUnavailable) {
 $errors = [];
 $message = '';
 
-if ($game !== null) {
+if ($game !== null && !$databaseUnavailable) {
     $name = $game['name'];
     $platformInput = implode("\n", $game['platforms']);
     $genre = $game['genre'] ?? '';

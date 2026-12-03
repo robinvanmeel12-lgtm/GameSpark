@@ -14,7 +14,7 @@ function normalizeGameNote(string $note): string
 function readPlatforms(string $input): array
 {
     $platforms = [];
-    foreach (explode("\n", str_replace("\r", "\n", $input)) as $line) {
+    foreach (preg_split('/\r\n|\r|\n/', $input) as $line) {
         $platform = trim($line);
         if ($platform !== '' && !in_array($platform, $platforms, true)) {
             $platforms[] = $platform;
@@ -38,7 +38,7 @@ function validateGameBasics(string $name, array $platforms, string $releaseYear)
         $errors['platform'] = 'Vul minstens één platform in.';
     }
     foreach ($platforms as $platform) {
-        if (mb_strlen($platform) > 100) {
+        if (mb_strlen($platform, 'UTF-8') > 100) {
             $errors['platform'] = 'Gebruik maximaal 100 tekens per platform.';
             break;
         }

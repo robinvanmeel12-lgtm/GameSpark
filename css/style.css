@@ -229,6 +229,7 @@ button, input, select, textarea { color: inherit; font: inherit; }
 .admin-game-row > span { overflow-wrap: anywhere; }
 .admin-game-row .rating { margin-top: 0; }
 .admin-game-year { color: var(--muted); font-size: 0.875rem; }
+.admin-game-platforms { display: block; font-size: 0.875rem; }
 .admin-game-actions { display: flex; gap: 4px; }
 .admin-game-actions .button { width: 44px; padding: 8px; color: var(--blackberry); }
 .admin-game-actions .button:hover { background: var(--soft-plum); }

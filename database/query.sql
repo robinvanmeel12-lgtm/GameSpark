@@ -31,13 +31,28 @@ CREATE TABLE IF NOT EXISTS admins (
     password_hash VARCHAR(255) NOT NULL
 ) ENGINE = InnoDB;
 
+-- Voeg ontbrekende kolommen toe aan oudere installaties.
+SET @migration = IF(
+    EXISTS (SELECT 1 FROM information_schema.columns
+            WHERE table_schema = DATABASE() AND table_name = 'gamedata' AND column_name = 'note'),
+    'DO 0', 'ALTER TABLE gamedata ADD COLUMN note VARCHAR(2000) NULL'
+);
+PREPARE migration FROM @migration;
+EXECUTE migration;
+DEALLOCATE PREPARE migration;
+
+SET @migration = IF(
+    EXISTS (SELECT 1 FROM information_schema.columns
+            WHERE table_schema = DATABASE() AND table_name = 'gamedata' AND column_name = 'recommended_by'),
+    'DO 0', 'ALTER TABLE gamedata ADD COLUMN recommended_by VARCHAR(100) NULL'
+);
+PREPARE migration FROM @migration;
+EXECUTE migration;
+DEALLOCATE PREPARE migration;
+
 -- Neem het oude platform over als de game nog geen koppelingen heeft.
 INSERT INTO game_platforms (game_id, platform)
 SELECT id, TRIM(platform)
 FROM gamedata
 WHERE TRIM(platform) <> ''
   AND NOT EXISTS (SELECT 1 FROM game_platforms WHERE game_id = gamedata.id);
-
--- Voer op een oude installatie alleen de regel uit van een kolom die ontbreekt.
--- ALTER TABLE gamedata ADD COLUMN note VARCHAR(2000) NULL;
--- ALTER TABLE gamedata ADD COLUMN recommended_by VARCHAR(100) NULL;
