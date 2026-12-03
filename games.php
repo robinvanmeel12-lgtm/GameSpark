@@ -114,16 +114,31 @@ if (($_GET['download'] ?? '') === 'csv') {
         header('Content-Disposition: attachment; filename="gamespark.csv"');
         $csv = fopen('php://output', 'w');
         fwrite($csv, "\xEF\xBB\xBF");
-        fputcsv($csv, ['Naam', 'Platformen', 'Genre', 'Releasejaar', 'Status', 'Beoordeling'], ';', '"', '', "\r\n");
+        fputcsv($csv, [
+            'ID',
+            'Naam',
+            'Platformen',
+            'Genre',
+            'Releasejaar',
+            'Status',
+            'Beoordeling (1–10)',
+            'Afbeeldings-URL',
+            'Notitie',
+            'Aangeraden door',
+        ], ';', '"', '', "\r\n");
 
         foreach ($games as $game) {
             $row = [
+                $game['id'],
                 $game['name'],
                 implode(', ', $game['platforms']),
                 $game['genre'] ?? '',
                 $game['release_year'],
                 $game['status'],
                 $game['rating'] === null ? '' : str_replace('.', ',', (string) $game['rating']),
+                $game['image_url'] ?? '',
+                $game['note'] ?? '',
+                $game['recommended_by'] ?? '',
             ];
             // Laat spreadsheets tekst die op een formule lijkt als tekst openen.
             foreach ($row as $index => $value) {
