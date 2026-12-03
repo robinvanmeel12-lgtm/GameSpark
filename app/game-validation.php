@@ -11,11 +11,17 @@ function normalizeGameNote(string $note): string
     return str_replace(["\r\n", "\r"], "\n", $note);
 }
 
-function submittedGamePlatforms(string $input): array
+function readPlatforms(string $input): array
 {
-    $platforms = array_map('trim', preg_split('/\r\n|\r|\n/', $input));
+    $platforms = [];
+    foreach (preg_split('/\r\n|\r|\n/', $input) as $line) {
+        $platform = trim($line);
+        if ($platform !== '' && !in_array($platform, $platforms, true)) {
+            $platforms[] = $platform;
+        }
+    }
 
-    return array_values(array_unique(array_filter($platforms, static fn (string $platform): bool => $platform !== '')));
+    return $platforms;
 }
 
 function validateGameBasics(string $name, array $platforms, string $releaseYear): array

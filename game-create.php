@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $sessionToken = $_SESSION['game_create_token'] ?? '';
 
     $cleanName = trim($name);
-    $platforms = submittedGamePlatforms($platformInput);
+    $platforms = readPlatforms($platformInput);
     $cleanGenre = trim($genre);
     $cleanReleaseYear = trim($releaseYear);
     $cleanRating = str_replace(',', '.', trim($rating));
@@ -130,4 +130,5 @@ require __DIR__ . '/resources/views/components/header.php';
     </section>
 </main>
 </body>
+
 </html>

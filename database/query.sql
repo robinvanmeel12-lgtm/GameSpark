@@ -1,3 +1,4 @@
+-- Games
 CREATE TABLE IF NOT EXISTS gamedata (
     id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
@@ -14,6 +15,7 @@ CREATE TABLE IF NOT EXISTS gamedata (
     CONSTRAINT valid_rating CHECK (rating BETWEEN 1 AND 10)
 ) ENGINE = InnoDB;
 
+-- Platformen per game
 CREATE TABLE IF NOT EXISTS game_platforms (
     game_id INT NOT NULL,
     platform VARCHAR(100) NOT NULL,
@@ -22,13 +24,14 @@ CREATE TABLE IF NOT EXISTS game_platforms (
     CONSTRAINT game_platforms_game FOREIGN KEY (game_id) REFERENCES gamedata (id) ON DELETE CASCADE
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
+-- Beheerders
 CREATE TABLE IF NOT EXISTS admins (
     id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(100) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL
 ) ENGINE = InnoDB;
 
--- Add columns that are still missing on an older installation.
+-- Voeg ontbrekende kolommen toe aan oudere installaties.
 SET @migration = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
             WHERE table_schema = DATABASE() AND table_name = 'gamedata' AND column_name = 'note'),
@@ -47,7 +50,7 @@ PREPARE migration FROM @migration;
 EXECUTE migration;
 DEALLOCATE PREPARE migration;
 
--- Copy the saved platform of games that have no links yet.
+-- Neem het oude platform over als de game nog geen koppelingen heeft.
 INSERT INTO game_platforms (game_id, platform)
 SELECT id, TRIM(platform)
 FROM gamedata

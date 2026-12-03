@@ -57,7 +57,7 @@ if ($game !== null && !$databaseUnavailable) {
         } else {
             $name = trim((string) filter_input(INPUT_POST, 'name'));
             $platformInput = (string) filter_input(INPUT_POST, 'platforms');
-            $platforms = submittedGamePlatforms($platformInput);
+            $platforms = readPlatforms($platformInput);
             $genre = trim((string) filter_input(INPUT_POST, 'genre'));
             $releaseYear = trim((string) filter_input(INPUT_POST, 'release_year'));
             $status = (string) filter_input(INPUT_POST, 'status');
