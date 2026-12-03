@@ -12,17 +12,16 @@ $platform = trim((string) filter_input(INPUT_GET, 'platform'));
 $status = trim((string) filter_input(INPUT_GET, 'status'));
 $minRating = trim((string) filter_input(INPUT_GET, 'rating_min'));
 $maxRating = trim((string) filter_input(INPUT_GET, 'rating_max'));
+$filters = array_filter([
+    'q' => $search,
+    'genre' => $genre,
+    'platform' => $platform,
+    'status' => $status,
+    'rating_min' => $minRating,
+    'rating_max' => $maxRating,
+], static fn (string $value): bool => $value !== '');
 
 if (($_GET['reset_sort'] ?? '') === '1') {
-    $filters = array_filter([
-        'q' => $search,
-        'genre' => $genre,
-        'platform' => $platform,
-        'status' => $status,
-        'rating_min' => $minRating,
-        'rating_max' => $maxRating,
-    ], static fn (string $value): bool => $value !== '');
-
     $url = 'games.php' . ($filters === [] ? '' : '?' . http_build_query($filters));
     header('Location: ' . $url, true, 303);
     exit;
@@ -106,6 +105,41 @@ if (!$databaseUnavailable) {
     }
 }
 
+$csvAvailable = !$databaseUnavailable && $ratingError === '';
+if (($_GET['download'] ?? '') === 'csv') {
+    if (!$csvAvailable) {
+        http_response_code($databaseUnavailable ? 503 : 422);
+    } else {
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="gamespark.csv"');
+        $csv = fopen('php://output', 'w');
+        fwrite($csv, "\xEF\xBB\xBF");
+        fputcsv($csv, ['Naam', 'Platformen', 'Genre', 'Releasejaar', 'Status', 'Beoordeling'], ';', '"', '', "\r\n");
+
+        foreach ($games as $game) {
+            $row = [
+                $game['name'],
+                implode(', ', $game['platforms']),
+                $game['genre'] ?? '',
+                $game['release_year'],
+                $game['status'],
+                $game['rating'] === null ? '' : str_replace('.', ',', (string) $game['rating']),
+            ];
+            // Laat spreadsheets tekst die op een formule lijkt als tekst openen.
+            foreach ($row as $index => $value) {
+                if (is_string($value) && preg_match('/^(?:[\t\r\n]|\s*[=+@－＋＝＠-])/u', $value)) {
+                    $row[$index] = "'" . $value;
+                }
+            }
+            fputcsv($csv, $row, ';', '"', '', "\r\n");
+        }
+
+        fclose($csv);
+        exit;
+    }
+}
+$csvUrl = 'games.php?' . http_build_query($filters + ['sort' => $sort, 'download' => 'csv']);
+
 require_once __DIR__ . '/app/session.php';
 $gameCreated = $_SESSION['game_created'] ?? false;
 $gameUpdated = isset($_SESSION['game_updated_id']);
@@ -188,6 +222,9 @@ require __DIR__ . '/resources/views/components/header.php';
                     <?php endif; ?>
                     <?php if ($sort !== $defaultSort): ?>
                         <button class="button button-secondary" type="submit" name="reset_sort" value="1">Sortering herstellen</button>
+                    <?php endif; ?>
+                    <?php if ($csvAvailable): ?>
+                        <a class="button button-secondary" href="<?= escapeHtml($csvUrl) ?>">Download CSV</a>
                     <?php endif; ?>
                 </div>
             </div>
